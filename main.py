@@ -26,6 +26,7 @@ class TextRequest(BaseModel):
 
 
 @app.get("/")
+@app.head("/")
 async def home():
     return FileResponse(ROOT / "static" / "index.html")
 
@@ -79,7 +80,7 @@ def calculator_reply(text: str) -> str | None:
         if cleaned.casefold().startswith(prefix):
             cleaned = cleaned[len(prefix):].strip(" :?=")
             break
-    if not re.fullmatch(r"[0-9\\s()+*/.%^-]+", cleaned):
+    if not re.fullmatch(r"[0-9\s()+*/.%^-]+", cleaned):
         return None
     try:
         value = safe_calculate(cleaned)
@@ -91,7 +92,7 @@ def calculator_reply(text: str) -> str | None:
 
 
 def convert_units(text: str) -> str | None:
-    match = re.search(r"(-?\\d+(?:[.,]\\d+)?)\\s*(km|m|cm|mm|kg|g|mg|l|ml|saat|dakika|saniye)\\s*(?:kaç|to|in)?\\s*(km|m|cm|mm|kg|g|mg|l|ml|saat|dakika|saniye)", text.casefold())
+    match = re.search(r"(-?\d+(?:[.,]\d+)?)\s*(km|m|cm|mm|kg|g|mg|l|ml|saat|dakika|saniye)\s*(?:kaç|to|in)?\s*(km|m|cm|mm|kg|g|mg|l|ml|saat|dakika|saniye)", text.casefold())
     if not match:
         return None
     value = float(match.group(1).replace(",", "."))
@@ -110,12 +111,12 @@ def convert_units(text: str) -> str | None:
 
 
 def analyze_text(text: str) -> dict[str, Any]:
-    words = re.findall(r"\\b[\\w'-]+\\b", text, flags=re.UNICODE)
-    sentences = [s for s in re.split(r"(?<=[.!?])\\s+", text.strip()) if s]
-    paragraphs = [p for p in re.split(r"\\n\\s*\\n", text.strip()) if p]
+    words = re.findall(r"\b[\w'-]+\b", text, flags=re.UNICODE)
+    sentences = [s for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s]
+    paragraphs = [p for p in re.split(r"\n\s*\n", text.strip()) if p]
     return {
         "characters": len(text),
-        "characters_without_spaces": len(re.sub(r"\\s", "", text)),
+        "characters_without_spaces": len(re.sub(r"\s", "", text)),
         "words": len(words),
         "sentences": len(sentences),
         "paragraphs": len(paragraphs),
@@ -139,8 +140,8 @@ def reply(message: str) -> str:
                 "metin istatistikleri ve JSON biçimlendirme araçlarını çalıştırır. Serbest sohbet, güncel bilgi "
                 "ve görsel üretimi için gerekli modeller henüz eklenmedi.")
     if "yardım" in low or low in ("/help", "help"):
-        return ("Kullanabileceğin örnekler:\\n• 2^5 * 4\\n• 7.5 km m\\n• 250 g kg\\n"
-                "• 'metin analizi' sekmesinde metin istatistikleri\\n• 'JSON aracı' sekmesinde JSON doğrulama.\\n"
+        return ("Kullanabileceğin örnekler:\n• 2^5 * 4\n• 7.5 km m\n• 250 g kg\n"
+                "• 'metin analizi' sekmesinde metin istatistikleri\n• 'JSON aracı' sekmesinde JSON doğrulama.\n"
                 "Bu çekirdek ChatGPT gibi serbest metin üreten bir model değildir.")
     return ("Bu mesajı anlamlandıracak eğitilmiş bir dil modeli henüz bu sunucuda bulunmuyor. "
             "Şu an yalnızca tanımlı yerel araçları çalıştırabiliyorum. Sana yanlış bilgi uydurmak yerine "
