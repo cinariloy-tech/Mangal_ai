@@ -30,6 +30,7 @@ async def single_user_gate(request: Request, call_next):
             content={"detail": "Mangal AI is locked until its owner sets MANGAL_ACCESS_PASSWORD in the hosting environment."}
         )
     auth = request.headers.get("authorization", "")
+    scheme = ""
     try:
         scheme, token = auth.split(" ", 1)
         import base64
