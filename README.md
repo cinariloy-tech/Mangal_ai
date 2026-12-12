@@ -1,13 +1,12 @@
 # Mangal AI
 
-A personal, single-owner AI workspace prototype.
+A personal AI workspace prototype, built without Ollama or paid AI APIs.
 
-## What currently runs
+## Current version
 - Turkish-first responsive chat interface.
-- FastAPI web backend.
-- Built-in deterministic Mangal Core with safe arithmetic and a few basic commands.
+- FastAPI backend.
+- Built-in deterministic Mangal Core for safe arithmetic and a few basic commands.
 - Browser-local conversation history.
-- Single-owner HTTP Basic authentication.
 - Render deployment configuration.
 
 ## Honest capability status
@@ -18,13 +17,12 @@ This repository does **not** contain a trained large language model. The built-i
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-export MANGAL_ACCESS_PASSWORD='choose-a-long-unique-password'
 uvicorn main:app --reload
 ```
-Open `http://127.0.0.1:8000`. The browser asks for username `owner` and the password configured above.
+Open `http://127.0.0.1:8000`.
 
-## Render
-Set `MANGAL_ACCESS_PASSWORD` as a secret environment variable in the Render service. Use username `owner` at the browser login prompt. Do not commit passwords to GitHub. The free web service may sleep when idle.
+## Deployment and privacy
+The current Render prototype is publicly accessible to anyone who knows its URL. Do not enter passwords, private information, or sensitive data. Chat history is stored in the current browser's local storage, not in a private user account. Add real authentication and access control before treating this as a private personal service. The free Render web service may sleep when idle.
 
 ## Not implemented yet
 - A trained language model.
