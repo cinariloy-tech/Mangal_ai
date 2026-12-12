@@ -3,7 +3,9 @@ from pathlib import Path
 from typing import Optional
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
+import secrets
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -14,6 +16,34 @@ DEFAULT_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 
 app = FastAPI(title="Mangal AI", version="0.1.0", description="Personal, modular AI workspace")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+
+# Single-user protection. Set MANGAL_ACCESS_PASSWORD in the hosting dashboard.
+ACCESS_PASSWORD = os.getenv("MANGAL_ACCESS_PASSWORD", "")
+
+@app.middleware("http")
+async def single_user_gate(request: Request, call_next):
+    if request.url.path == "/api/health":
+        return await call_next(request)
+    if not ACCESS_PASSWORD:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Mangal AI is locked until its owner sets MANGAL_ACCESS_PASSWORD in the hosting environment."}
+        )
+    auth = request.headers.get("authorization", "")
+    try:
+        scheme, token = auth.split(" ", 1)
+        import base64
+        decoded = base64.b64decode(token).decode("utf-8")
+        username, password = decoded.split(":", 1)
+    except Exception:
+        username, password = "", ""
+    if scheme.lower() != "basic" or username != "owner" or not secrets.compare_digest(password, ACCESS_PASSWORD):
+        return JSONResponse(
+            status_code=401,
+            content={"detail": "Owner login required."},
+            headers={"WWW-Authenticate": 'Basic realm="Mangal AI"'}
+        )
+    return await call_next(request)
 
 
 class ChatRequest(BaseModel):
