@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131b"><title>Mangal AI</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#181e29;--panel2:#202838;--line:#2b3547;--text:#edf2fa;--muted:#9ba8ba;--accent:#8b9cff;--accent2:#b5c0ff;--danger:#ff9b9b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif;min-height:100vh}
+button,textarea,select{font:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}.side{background:#141a24;border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;letter-spacing:-.6px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(140deg,#8294ff,#5866b8);display:grid;place-items:center;color:#fff;font-weight:900}
+.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:3px 7px;border-radius:20px;margin-left:auto}
+.new{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:11px 13px;border-radius:11px;text-align:left}
+.nav{display:grid;gap:7px}.nav button{border:0;background:transparent;color:var(--muted);text-align:left;padding:10px 12px;border-radius:9px}.nav button.active,.nav button:hover{background:var(--panel2);color:var(--text)}
+.small{font-size:12px;color:var(--muted)}.sidefoot{margin-top:auto;border-top:1px solid var(--line);padding-top:15px}
+main{display:flex;flex-direction:column;min-width:0;height:100vh}.top{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#e1ad5d}.dot.ok{background:#68d5a0}
+.content{flex:1;overflow:auto;padding:28px 18px 18px}.wrap{max-width:850px;margin:0 auto}.welcome{padding:7vh 0 28px}.welcome h1{font-size:clamp(29px,5vw,43px);letter-spacing:-1.4px;margin:0 0 10px}.welcome p{color:var(--muted);margin:0}.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:23px}.chips button{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px}
+.messages{display:grid;gap:20px;padding:18px 0 32px}.msg{display:flex;gap:12px;align-items:flex-start}.avatar{flex:0 0 32px;height:32px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;font-size:12px;font-weight:700}.msg.user .avatar{background:#34416e}.bubble{white-space:pre-wrap;overflow-wrap:anywhere;padding:5px 0;max-width:100%}.msg.assistant .bubble{color:#e1e8f3}
+.composer{padding:12px 18px 18px;border-top:1px solid var(--line);background:linear-gradient(transparent,var(--bg) 12%)}.inputbox{max-width:850px;margin:auto;background:var(--panel);border:1px solid #39465b;border-radius:16px;padding:12px;box-shadow:0 12px 40px #0003}.inputbox textarea{width:100%;resize:vertical;min-height:54px;max-height:180px;background:transparent;color:var(--text);border:0;outline:0;padding:6px}.actions{display:flex;justify-content:space-between;align-items:center;gap:10px}.actions span{font-size:11px;color:var(--muted)}.send{background:var(--accent);color:#10131b;border:0;border-radius:10px;padding:9px 16px;font-weight:750}.send:disabled{opacity:.5;cursor:wait}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:14px;margin:16px 0}.panel h2{margin:0 0 8px}.panel p{color:var(--muted)}.error{color:var(--danger)}.hidden{display:none}
+@media(max-width:700px){.app{grid-template-columns:1fr}.side{padding:12px 14px;border-right:0;border-bottom:1px solid var(--line);gap:10px}.brand{font-size:18px}.logo{width:32px;height:32px}.side .new,.sidefoot{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:7px 10px}.top{height:48px;padding:0 16px}.content{padding:12px 15px}.welcome{padding:5vh 0 20px}main{height:calc(100vh - 124px)}}
+</style></head>
+<body><div class="app">
+<aside class="side">
+ <div class="brand"><div class="logo">M</div>Mangal AI <span class="tag">BETA</span></div>
+ <button class="new" id="newChat">＋ Yeni sohbet</button>
+ <nav class="nav">
+  <button class="active" data-page="chat">◉ Sohbet</button>
+  <button data-page="image">▧ Görsel üretimi</button>
+  <button data-page="tools">⌘ Araçlar</button>
+  <button data-page="about">ⓘ Sistem durumu</button>
+ </nav>
+ <div class="sidefoot"><div class="small">Kişisel AI çalışma alanı</div><div class="small">Sürüm 0.1.0 · API anahtarı yok</div></div>
+</aside>
+<main>
+ <header class="top"><strong id="pageTitle">Sohbet</strong><div class="status"><i class="dot" id="dot"></i><span id="statusText">Model bağlantısı kontrol ediliyor</span></div></header>
+ <section class="content"><div class="wrap">
+  <div id="chatPage">
+   <div class="welcome" id="welcome"><h1>Merhaba. Ben Mangal AI.</h1><p>Fikirlerini birlikte geliştirelim. Bir model bağlandığında sohbet edebiliriz.</p>
+    <div class="chips"><button data-prompt="Bana kendini ve yeteneklerini açıkla.">Yeteneklerini anlat</button><button data-prompt="Bir proje fikri geliştirmeme yardım et.">Proje geliştir</button><button data-prompt="Bu konuyu adım adım öğret: ">Bir konu öğren</button></div>
+   </div><div class="messages" id="messages"></div>
+  </div>
+  <div id="imagePage" class="hidden"><h1>Görsel üretimi</h1><div class="panel"><h2>Görsel motoru henüz bağlı değil</h2><p>Bu bölüm Stable Diffusion veya ComfyUI gibi yerel bir görsel modeline bağlanacak şekilde ayrıldı. Render web servisine ağır bir görsel modeli yüklenmiş gibi davranmıyoruz.</p><p id="imageStatus">Bağlantı denetleniyor…</p></div></div>
+  <div id="toolsPage" class="hidden"><h1>Araçlar</h1><div class="panel"><h2>Modüler araç altyapısı</h2><p>Planlanan modüller: kod yardımcısı, dosya analizi, web araştırması, metin düzenleme ve görsel üretimi. Henüz bağlanmayan araçlar çalışıyor gibi gösterilmez.</p></div></div>
+  <div id="aboutPage" class="hidden"><h1>Sistem durumu</h1><div class="panel"><h2>Uygulama</h2><p id="appStatus">Kontrol ediliyor…</p></div><div class="panel"><h2>Yapay zekâ modeli</h2><p id="modelStatus">Kontrol ediliyor…</p></div><div class="panel"><h2>Gizlilik</h2><p>Sohbet geçmişi bu tarayıcıda saklanır. Model yanıtları bağlanan Ollama sunucusuna gönderilir. Bu uygulama şu an kullanıcı hesabı veya erişim parolası içermiyor; herkese açık internete koymadan önce erişim koruması eklenmelidir.</p></div></div>
+ </div></section>
+ <footer class="composer" id="composer"><div class="inputbox"><textarea id="prompt" placeholder="Mangal AI'ye bir mesaj yaz…" rows="2"></textarea><div class="actions"><span>Enter gönderir · Shift+Enter yeni satır</span><button class="send" id="send">Gönder ↑</button></div></div></footer>
+</main></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+let history=[],modelName=null;
+try{history=JSON.parse(localStorage.getItem("mangal_history")||"[]")}catch{history=[]}
+function save(){localStorage.setItem("mangal_history",JSON.stringify(history.slice(-80)))}
+function add(role,content){history.push({role,content});save();render()}
+function render(){const box=$("#messages");box.innerHTML="";$("#welcome").classList.toggle("hidden",history.length>0);for(const m of history){const el=document.createElement("div");el.className="msg "+m.role;const av=document.createElement("div");av.className="avatar";av.textContent=m.role==="user"?"S":"M";const b=document.createElement("div");b.className="bubble";b.textContent=m.content;el.append(av,b);box.append(el)}box.scrollIntoView({block:"end",behavior:"smooth"})}
+async function refresh(){try{const r=await fetch("/api/health");const d=await r.json();const ok=d.inference==="connected";$("#dot").classList.toggle("ok",ok);$("#statusText").textContent=ok?"Model bağlı":"Model bağlı değil";$("#appStatus").textContent="Çalışıyor · "+d.version;$("#modelStatus").textContent=ok?"Ollama bağlı · Varsayılan model: "+d.model:"Ollama sunucusuna ulaşılamıyor. Model yanıtları şu anda üretilemez.";const im=await fetch("/api/image/status").then(x=>x.json());$("#imageStatus").textContent=im.message}catch{$("#statusText").textContent="Sunucuya ulaşılamıyor"}}
+async function send(){const input=$("#prompt"),message=input.value.trim();if(!message)return;input.value="";add("user",message);$("#send").disabled=true;const wait={role:"assistant",content:"Yanıt bekleniyor…"};history.push(wait);render();try{const prior=history.slice(0,-2);const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,history:prior,model:modelName})});const d=await r.json();history.pop();if(!r.ok)throw Error(d.detail||"Bir hata oluştu");history.push({role:"assistant",content:d.answer});modelName=d.model;save()}catch(e){history.pop();history.push({role:"assistant",content:"Bağlantı sorunu: "+e.message})}finally{$("#send").disabled=false;save();render();refresh()}}
+$("#send").onclick=send;$("#prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("#newChat").onclick=()=>{history=[];save();render();$("#prompt").focus()};
+$$("[data-prompt]").forEach(b=>b.onclick=()=>{$("#prompt").value=b.dataset.prompt;$("#prompt").focus()});
+$$("[data-page]").forEach(b=>b.onclick=()=>{const page=b.dataset.page;$$("[data-page]").forEach(x=>x.classList.toggle("active",x===b));["chat","image","tools","about"].forEach(p=>$("#"+p+"Page").classList.toggle("hidden",p!==page));$("#composer").classList.toggle("hidden",page!=="chat");$("#pageTitle").textContent=b.textContent.trim()});
+render();refresh();
+</script></body></html>
