@@ -27,7 +27,7 @@ For Render, set `OLLAMA_BASE_URL` to an Ollama endpoint that is securely reachab
 The UI reserves an image-generation module, but no diffusion model or ComfyUI workflow is bundled. Image generation requires separate model files and compute resources. The app reports this honestly rather than returning fake images.
 
 ## Security before public use
-This initial personal prototype does not include login or access control. Do not deploy it as a public private-chat service until authentication is added. Do not put passwords or private tokens in GitHub. Configure secrets through the hosting provider's environment-variable settings.
+This is a single-owner prototype protected by HTTP Basic authentication. Before using it, set a strong, unique MANGAL_ACCESS_PASSWORD environment variable in the hosting dashboard. The username is owner. If the password variable is missing, the app stays locked. Do not put passwords or private tokens in GitHub. Configure secrets through the hosting provider's environment-variable settings.
 
 ## Roadmap
 - Authentication and per-user sessions.
