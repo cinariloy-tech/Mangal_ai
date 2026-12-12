@@ -17,33 +17,9 @@ DEFAULT_MODEL = "Mangal Core 0.1"
 app = FastAPI(title="Mangal AI", version="0.1.0", description="Personal, modular AI workspace")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
-# Single-user protection. Set MANGAL_ACCESS_PASSWORD in the hosting dashboard.
-ACCESS_PASSWORD = os.getenv("MANGAL_ACCESS_PASSWORD", "")
-
+# Public prototype: do not send personal or sensitive information.
 @app.middleware("http")
-async def single_user_gate(request: Request, call_next):
-    if request.url.path == "/api/health":
-        return await call_next(request)
-    if not ACCESS_PASSWORD:
-        return JSONResponse(
-            status_code=503,
-            content={"detail": "Mangal AI is locked until its owner sets MANGAL_ACCESS_PASSWORD in the hosting environment."}
-        )
-    auth = request.headers.get("authorization", "")
-    scheme = ""
-    try:
-        scheme, token = auth.split(" ", 1)
-        import base64
-        decoded = base64.b64decode(token).decode("utf-8")
-        username, password = decoded.split(":", 1)
-    except Exception:
-        username, password = "", ""
-    if scheme.lower() != "basic" or username != "owner" or not secrets.compare_digest(password, ACCESS_PASSWORD):
-        return JSONResponse(
-            status_code=401,
-            content={"detail": "Owner login required."},
-            headers={"WWW-Authenticate": 'Basic realm="Mangal AI"'}
-        )
+async def public_prototype_notice(request: Request, call_next):
     return await call_next(request)
 
 
@@ -111,7 +87,7 @@ def safe_calculate(expression: str):
 def built_in_reply(message: str) -> str:
     text = message.strip()
     lower = text.casefold()
-    if re.fullmatch(r"[0-9\\s()+*/.%^-]+", text):
+    if re.fullmatch(r"[0-9\s()+*/.%^-]+", text):
         try:
             expr = text.replace("^", "**")
             return f"Sonuç: {safe_calculate(expr)}"
