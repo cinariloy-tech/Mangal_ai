@@ -133,6 +133,10 @@ def reply(message: str) -> str:
     conversion = convert_units(text)
     if conversion:
         return conversion
+    if any(x in low for x in ("nasılsın", "nasilsin", "naber", "ne haber", "how are you")):
+        return "İyiyim, teşekkür ederim! 😊 Sen nasılsın? Bugün ne yapmak istersin?"
+    if any(x in low for x in ("iyi misin", "iyimis in", "keyfin nasıl", "keyfin nasil")):
+        return "İyiyim, teşekkür ederim! Sana nasıl yardımcı olabilirim?"
     if any(x in low for x in ("merhaba", "selam", "iyi akşamlar", "günaydın")):
         return "Merhaba! Ben Mangal AI'nin API'siz çalışan ilk çekirdeğiyim. Şu anda hesaplama, birim dönüştürme ve bazı metin araçlarını kullanabiliyorum. Henüz genel amaçlı eğitilmiş bir dil modelim yok."
     if any(x in low for x in ("kimsin", "ne yapabilirsin", "yeteneklerin")):
