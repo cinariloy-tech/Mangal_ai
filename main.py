@@ -19,10 +19,10 @@ MEMBER_SECONDS = 300
 GRID_W, GRID_H = 7, 5
 
 state = {
-    "round": 1, "status": "inek aranıyor", "hay": 18, "found": 0,
+    "round": 1, "status": "iğne aranıyor", "hay": 18, "found": 0,
     "likes": 0, "comments": 0, "cheer": 0, "queue": [], "active": None,
-    "logs": deque(maxlen=30), "cow_cell": None, "searched": [], "players": [],
-    "last_event": "Samanlık hazır. İnek saklandı!"
+    "logs": deque(maxlen=30), "needle_cell": None, "searched": [], "players": [],
+    "last_event": "Samanlık hazır. İğne samanların arasına saklandı!"
 }
 clients = set()
 seen_messages = set()
@@ -37,10 +37,10 @@ def log(message):
 def new_round():
     state["round"] += 1
     state["hay"] = max(18, state["hay"])
-    state["cow_cell"] = random.randrange(GRID_W * GRID_H)
+    state["needle_cell"] = random.randrange(GRID_W * GRID_H)
     state["searched"] = []
     state["active"] = None
-    state["last_event"] = "Yeni tur başladı! İnek samanlığın içinde."
+    state["last_event"] = "Yeni tur başladı! İğne samanların arasında."
     log(state["last_event"])
 
 
@@ -230,7 +230,7 @@ async def youtube_like_loop():
 
 
 async def game_loop():
-    state["cow_cell"] = random.randrange(GRID_W * GRID_H)
+    state["needle_cell"] = random.randrange(GRID_W * GRID_H)
     while not stop_event.is_set():
         if state["active"] is None and state["queue"]:
             state["active"] = state["queue"].pop(0)
@@ -246,10 +246,10 @@ async def game_loop():
                 cell = random.randrange(GRID_W * GRID_H)
                 if cell not in state["searched"]:
                     state["searched"].append(cell)
-                if cell == state["cow_cell"]:
+                if cell == state["needle_cell"]:
                     state["found"] += 1
                     name = active["name"]
-                    state["last_event"] = f"🐄 {name} ineği buldu!"
+                    state["last_event"] = f"🪡 {name} iğneyi buldu!"
                     log(state["last_event"])
                     await broadcast()
                     await asyncio.sleep(5)
@@ -278,7 +278,7 @@ async def lifespan(app):
             await task
 
 
-app = FastAPI(title="Samanlıkta İnek Avı", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Samanlıkta İğne Avı", version="0.1.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
