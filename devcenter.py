@@ -1,11 +1,12 @@
 """Gemini-powered Mangal AI development center."""
 from __future__ import annotations
-import ast, json, os, re, secrets, uuid
+import ast, io, json, os, re, secrets, uuid, zipfile
 from pathlib import Path
 from typing import Any
 from html.parser import HTMLParser
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/dev", tags=["development-center"])
@@ -132,6 +133,24 @@ async def create_project(body: ProjectCreate, _: None = Depends(require_dev_toke
 @router.get("/projects")
 async def list_projects(_: None = Depends(require_dev_token)):
     return list(PROJECTS.values())
+
+
+@router.get("/projects/{pid}/export")
+async def export_project(pid: str, _: None = Depends(require_dev_token)):
+    folder = project_dir(pid)
+    if pid not in PROJECTS or not folder.exists():
+        raise HTTPException(404, "Proje bulunamadı.")
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for p in folder.rglob("*"):
+            if p.is_file() and not any(x.startswith(".") for x in p.relative_to(folder).parts):
+                if p.stat().st_size > 500_000:
+                    raise HTTPException(413, "Projede 500 KB üzeri dosya var; dışa aktarma durduruldu.")
+                archive.write(p, p.relative_to(folder).as_posix())
+    buffer.seek(0)
+    name = re.sub(r"[^A-Za-z0-9_-]+", "-", PROJECTS[pid]["name"]).strip("-") or "mangal-project"
+    return StreamingResponse(buffer, media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{name}.zip"'})
 
 @router.get("/projects/{pid}/files")
 async def list_files(pid: str, _: None = Depends(require_dev_token)):
