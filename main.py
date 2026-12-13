@@ -44,6 +44,7 @@ async def health():
         "gemini_configured": bool(__import__("os").getenv("GEMINI_API_KEY")),
         "capabilities": ["safe_calculator", "unit_converter", "text_analysis", "json_formatter", "study_helper"],
         "language_model": "Gemini API",
+        "chat_backend": "gemini_live",
         "image_model": "not_installed",
     }
 
@@ -163,7 +164,7 @@ async def chat(body: ChatRequest):
     for item in body.history[-12:]:
         role = item.get("role", "user")
         content = item.get("content", "")
-        if role in ("user", "assistant") and isinstance(content, str) and content:
+        if role in ("user", "assistant") and isinstance(content, str) and content and "Bu mesajı anlamlandıracak eğitilmiş bir dil modeli" not in content:
             history.append({"role": "model" if role == "assistant" else "user", "parts": [{"text": content[:6000]}]})
     prompt = (
         "Sen Mangal AI'sin. Türkçe konuş; yazılım geliştirme, dersler ve genel sorularda yardımcı ol. "
