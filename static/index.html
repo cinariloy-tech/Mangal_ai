@@ -42,7 +42,7 @@ aside{background:var(--side)}
 </style></head>
 <body><div class="layout">
 <aside>
- <div class="brand"><div class="logo">M</div>Mangal AI <span class="version">0.2</span></div>
+ <div class="brand"><div class="logo">M</div>Mangal AI <span class="version">0.3</span></div>
  <button class="new" id="newChat">＋ Yeni sohbet</button>
  <div class="side-label">Çalışma alanı</div>
  <nav class="nav">
@@ -122,7 +122,7 @@ $("#jsonRun").onclick=async()=>{const r=await fetch("/api/json/format",{method:"
 $("#copyImagePrompt").onclick=async()=>{await navigator.clipboard.writeText($("#imagePrompt").value);$("#copyState").textContent="Kopyalandı"};
 $("#exportMemory").onclick=()=>{const blob=new Blob([JSON.stringify(sessions,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mangal-ai-sohbetleri.json";a.click();URL.revokeObjectURL(a.href)};
 $("#clearMemory").onclick=()=>{if(confirm("Bu tarayıcıdaki tüm sohbetleri silmek istiyor musun?")){sessions=[];activeId=null;localStorage.removeItem("mangal_sessions");renderRecent();render();$("#memoryInfo").textContent="Kayıt yok."}};
-async function init(){if(!sessions.length)newSession();else{activeId=sessions[0].id;render();renderRecent()}try{const d=await fetch("/api/health").then(r=>r.json());$("#serverInfo").textContent="Çalışıyor · "+d.version+" · "+d.core;$("#status").textContent="Yerel model kapalı";$("#dot").classList.remove("ok");$("#memoryInfo").textContent=sessions.length+" sohbet · "+sessions.reduce((n,s)=>n+s.messages.length,0)+" mesaj bu tarayıcıda kayıtlı";const im=await fetch("/api/image/status").then(r=>r.json());$("#imageState").textContent=im.message}catch{$("#status").textContent="Sunucu bağlantısı yok"}}
+async function init(){if(!sessions.length)newSession();else{activeId=sessions[0].id;render();renderRecent()}try{const d=await fetch("/api/health").then(r=>r.json());$("#serverInfo").textContent="Çalışıyor · "+d.version+" · "+d.core;$("#status").textContent="Gemini bağlantısı kontrol ediliyor…";$("#dot").classList.remove("ok");$("#memoryInfo").textContent=sessions.length+" sohbet · "+sessions.reduce((n,s)=>n+s.messages.length,0)+" mesaj bu tarayıcıda kayıtlı";const im=await fetch("/api/image/status").then(r=>r.json());$("#imageState").textContent=im.message}catch{$("#status").textContent="Sunucu bağlantısı yok"}}
 
 const devTokenInput=$("#devToken"),devStatus=$("#devStatus");
 devTokenInput.value=localStorage.getItem("mangal_dev_token")||"";
@@ -144,4 +144,5 @@ $("#devRun").onclick=async()=>{try{const id=$("#devProjectSelect").value,task=$(
 if(devTokenInput.value){devStatus.textContent="Erişim kodu kayıtlı. Bağlantıyı test et."}
 
 init();
+loadLocalModel();
 </script></body></html>
