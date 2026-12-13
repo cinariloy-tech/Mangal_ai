@@ -12,8 +12,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).parent
-app = FastAPI(title="Mangal AI", version="0.2.0", description="API-free personal AI workspace prototype")
+app = FastAPI(title="Mangal AI", version="0.3.0", description="Gemini-powered AI workspace")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+
+from devcenter import router as devcenter_router, gemini as gemini_call
+app.include_router(devcenter_router)
 
 
 class ChatRequest(BaseModel):
@@ -39,7 +42,7 @@ async def health():
         "version": app.version,
         "core": "Mangal Core 0.2",
         "capabilities": ["safe_calculator", "unit_converter", "text_analysis", "json_formatter", "study_helper"],
-        "language_model": "not_installed",
+        "language_model": "Gemini API",
         "image_model": "not_installed",
     }
 
@@ -155,7 +158,21 @@ def reply(message: str) -> str:
 
 @app.post("/api/chat")
 async def chat(body: ChatRequest):
-    return {"answer": reply(body.message), "model": "Mangal Core 0.2"}
+    history = []
+    for item in body.history[-12:]:
+        role = item.get("role", "user")
+        content = item.get("content", "")
+        if role in ("user", "assistant") and isinstance(content, str) and content:
+            history.append({"role": "model" if role == "assistant" else "user", "parts": [{"text": content[:6000]}]})
+    prompt = (
+        "Sen Mangal AI'sin. Türkçe konuş; yazılım geliştirme, dersler ve genel sorularda yardımcı ol. "
+        "Bilmediğin bilgiyi uydurma. Kod istenirse çalışır, eksiksiz ve güvenli örnekler üret. "
+        "Kullanıcıya açık ve anlaşılır cevap ver.\n\n"
+        + "\n".join(("Kullanıcı: " if x["role"] == "user" else "Mangal AI: ") + x["parts"][0]["text"] for x in history)
+        + "\nKullanıcı: " + body.message
+    )
+    answer = await gemini_call(prompt)
+    return {"answer": answer, "model": "Gemini API"}
 
 
 @app.post("/api/text/analyze")
