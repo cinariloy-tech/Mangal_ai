@@ -31,6 +31,12 @@ class ProjectCreate(BaseModel):
 class TaskCreate(BaseModel):
     instruction: str = Field(min_length=5, max_length=12000)
 
+class ProjectRestore(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    description: str = Field(default="", max_length=2000)
+    kind: str = Field(default="general", pattern="^(web|game|python|general)$")
+    files: dict[str, str] = Field(default_factory=dict)
+
 def project_dir(pid: str) -> Path:
     if not re.fullmatch(r"[a-f0-9]{32}", pid):
         raise HTTPException(404, "Proje bulunamadı.")
@@ -133,6 +139,29 @@ async def create_project(body: ProjectCreate, _: None = Depends(require_dev_toke
 @router.get("/projects")
 async def list_projects(_: None = Depends(require_dev_token)):
     return list(PROJECTS.values())
+
+@router.post("/projects/restore")
+async def restore_project(body: ProjectRestore, _: None = Depends(require_dev_token)):
+    if len(body.files) > 40:
+        raise HTTPException(413, "Yedekte 40 dosyadan fazla dosya var.")
+    total = sum(len(v.encode("utf-8")) for v in body.files.values())
+    if total > 1_500_000:
+        raise HTTPException(413, "Proje yedeği 1.5 MB sınırını aşıyor.")
+    pid = uuid.uuid4().hex
+    folder = project_dir(pid)
+    folder.mkdir(parents=True, exist_ok=False)
+    validated = []
+    for rel, content in body.files.items():
+        if not isinstance(rel, str) or not isinstance(content, str) or len(content) > 180_000:
+            raise HTTPException(400, "Yedek dosyası geçersiz veya çok büyük.")
+        validated.append((safe_file(folder, rel), content))
+    for path, content in validated:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    record = {"id": pid, "name": body.name, "description": body.description,
+              "kind": body.kind, "status": "restored"}
+    PROJECTS[pid] = record
+    return record
 
 
 @router.get("/projects/{pid}/export")
