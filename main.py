@@ -17,10 +17,11 @@ chat_thread=None
 chat_stop=threading.Event()
 
 class StartRequest(BaseModel):
-    pin:str
     stream_key:str
 class StopRequest(BaseModel):
-    pin:str
+    pass
+class ConnectRequest(BaseModel):
+    video_url:str
 
 def api_call(url, token):
     req=urllib.request.Request(url,headers={"Authorization":"Bearer "+token})
@@ -41,11 +42,11 @@ def find_live_chat(token):
       chat_id=item.get("snippet",{}).get("liveChatId")
       if chat_id:return chat_id
     return None
-def chat_worker():
+def chat_worker(requested_chat_id=None):
     global chat_state,players
     try:
       token=refresh_access_token()
-      chat_id=os.getenv("YOUTUBE_LIVE_CHAT_ID") or find_live_chat(token)
+      chat_id=requested_chat_id or os.getenv("YOUTUBE_LIVE_CHAT_ID") or find_live_chat(token)
       if not chat_id:
         chat_state.update(connected=False,message="Aktif YouTube canlı yayını bulunamadı. Yayını açıp tekrar deneyin.")
         return
@@ -82,7 +83,7 @@ def chat_worker():
         time.sleep(chat_state["poll_ms"]/1000)
     except Exception as e:
       chat_state.update(connected=False,message="YouTube OAuth bağlantısı kurulamadı: "+str(e)[:180])
-def start_chat():
+def start_chat(requested_chat_id=None):
     global chat_thread
     required=["YOUTUBE_CLIENT_ID","YOUTUBE_CLIENT_SECRET","YOUTUBE_REFRESH_TOKEN"]
     missing=[x for x in required if not os.getenv(x)]
@@ -91,7 +92,7 @@ def start_chat():
       return
     if chat_thread and chat_thread.is_alive():return
     chat_stop.clear()
-    chat_thread=threading.Thread(target=chat_worker,daemon=True)
+    chat_thread=threading.Thread(target=chat_worker,args=(requested_chat_id,),daemon=True)
     chat_thread.start()
 def stop_stream():
     global process
@@ -121,11 +122,33 @@ async def status():
 async def game_state():
     with chat_lock: current=[{"name":p["name"],"member":p["member"]} for p in players]
     return {"players":current,"count":len(current),"total":chat_state["total"],"chat_connected":chat_state["connected"],"chat_message":chat_state["message"]}
+@app.post("/api/connect-chat")
+async def connect_chat(req:ConnectRequest):
+    global chat_thread
+    match=re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/live/)([A-Za-z0-9_-]{11})",req.video_url.strip())
+    if not match: raise HTTPException(400,"Geçerli bir YouTube canlı yayın bağlantısı gir.")
+    required=["YOUTUBE_CLIENT_ID","YOUTUBE_CLIENT_SECRET","YOUTUBE_REFRESH_TOKEN"]
+    missing=[x for x in required if not os.getenv(x)]
+    if missing: raise HTTPException(503,"YouTube OAuth ayarları eksik: "+", ".join(missing))
+    try:
+      token=refresh_access_token()
+      video=api_call("https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id="+match.group(1),token)
+      items=video.get("items",[])
+      chat_id=items[0].get("liveStreamingDetails",{}).get("activeLiveChatId") if items else None
+      if not chat_id: raise HTTPException(404,"Bu bağlantıda aktif canlı sohbet bulunamadı. Yayın açık olmalı.")
+      chat_stop.set()
+      if chat_thread and chat_thread.is_alive(): chat_thread.join(timeout=1)
+      chat_stop.clear()
+      chat_state.update(connected=False,message="Yayın sohbetine bağlanılıyor…")
+      chat_thread=threading.Thread(target=chat_worker,args=(chat_id,),daemon=True)
+      chat_thread.start()
+      return {"ok":True,"message":"Yayın sohbetine bağlanma başlatıldı."}
+    except HTTPException: raise
+    except Exception as e: raise HTTPException(502,"YouTube bağlantısı kurulamadı: "+str(e)[:160])
+
 @app.post("/api/start")
 async def start(req:StartRequest):
     global process
-    pin=os.getenv("ADMIN_PIN","")
-    if not pin or req.pin != pin: raise HTTPException(403,"Yönetici PIN'i hatalı veya Render'da ADMIN_PIN ayarlanmamış.")
     key=req.stream_key.strip()
     if not re.fullmatch(r"[A-Za-z0-9_-]{8,80}",key): raise HTTPException(400,"Yayın anahtarı biçimi geçersiz.")
     if not __import__("shutil").which("ffmpeg"): raise HTTPException(503,"FFmpeg sunucuda kurulu değil.")
@@ -142,7 +165,6 @@ async def start(req:StartRequest):
     return {"ok":True,"message":"Test yayını başlatıldı; 3D oyun görüntüsü henüz aktarılmıyor."}
 @app.post("/api/stop")
 async def stop(req:StopRequest):
-    if not os.getenv("ADMIN_PIN") or req.pin != os.getenv("ADMIN_PIN"):raise HTTPException(403,"Yönetici PIN'i hatalı.")
     stop_stream()
     return {"ok":True,"message":"Yayın durduruldu."}
 @app.get("/api/health")
