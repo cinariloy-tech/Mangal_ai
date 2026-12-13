@@ -22,6 +22,7 @@ app.include_router(devcenter_router)
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=12000)
     history: list[dict[str, str]] = Field(default_factory=list)
+    agent_mode: bool = False
 
 
 class TextRequest(BaseModel):
@@ -173,8 +174,13 @@ async def chat(body: ChatRequest):
         + "\n".join(("Kullanıcı: " if x["role"] == "user" else "Mangal AI: ") + x["parts"][0]["text"] for x in history)
         + "\nKullanıcı: " + body.message
     )
+    if body.agent_mode:
+        plan = await gemini_call("Sen Mangal AI proje yöneticisisin. Kullanıcının isteğini kısa analiz et, önemli noktaları ve cevap planını çıkar. Türkçe.\n\n" + prompt)
+        draft = await gemini_call("Sen Mangal AI uzmanısın. Aşağıdaki planı ve isteği kullanarak kullanıcıya doğrudan, faydalı yanıt hazırla.\nPLAN:\n" + plan + "\n\n" + prompt)
+        answer = await gemini_call("Sen bağımsız kalite denetçisisin. Taslak yanıtın soruyu gerçekten cevaplayıp cevaplamadığını, hatalı iddia veya eksik adım olup olmadığını kontrol et. Gerekirse düzeltip yalnızca son yanıtı Türkçe ver.\nİSTEK:\n" + body.message + "\nTASLAK:\n" + draft)
+        return {"answer": answer, "model": "Gemini multi-agent", "source": "gemini", "agent_mode": True}
     answer = await gemini_call(prompt)
-    return {"answer": answer, "model": "Gemini API", "source": "gemini"}
+    return {"answer": answer, "model": "Gemini API", "source": "gemini", "agent_mode": False}
 
 
 @app.post("/api/text/analyze")
