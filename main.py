@@ -19,7 +19,7 @@ MEMBER_SECONDS = 300
 GRID_W, GRID_H = 7, 5
 
 state = {
-    "round": 1, "status": "halay oynanıyor", "likes": 0, "comments": 0,
+    "round": 1, "status": "halay oynanıyor", "likes": 0, "comments": 0, "total_joined": 0,
     "queue": [], "active": None, "players": [],
     "logs": deque(maxlen=30), "last_event": "Halay başlıyor! Sohbete !katıl yaz."
 }
@@ -36,7 +36,7 @@ def log(message):
 def snapshot():
     return {
         "round": state["round"], "status": state["status"],
-        "likes": state["likes"], "comments": state["comments"],
+        "likes": state["likes"], "comments": state["comments"], "total_joined": state["total_joined"],
         "queue": [], "active": None, "players": list(state["players"]),
         "logs": list(state["logs"]), "last_event": state["last_event"],
         "max_players": MAX_QUEUE
@@ -62,6 +62,7 @@ def add_to_queue(name, is_member=False):
         return "Zaten halaydasın."
     if len(state["players"]) >= MAX_QUEUE:
         return "Halay dolu! En fazla 15 kişi katılabilir."
+    state["total_joined"] += 1
     state["players"].append({
         "name": name, "seconds": ROUND_SECONDS, "duration": ROUND_SECONDS,
         "liked": False, "joined_at": time.time()
@@ -192,36 +193,6 @@ async def youtube_chat_loop():
                     break
 
 
-async def youtube_like_loop():
-    video_id = os.getenv("YOUTUBE_VIDEO_ID")
-    if not video_id:
-        return
-    async with httpx.AsyncClient(timeout=15) as client:
-        while not stop_event.is_set():
-            try:
-                token = await youtube_access_token(client)
-                if token:
-                    response = await client.get(
-                        "https://www.googleapis.com/youtube/v3/videos",
-                        params={"part": "statistics", "id": video_id},
-                        headers={"Authorization": f"Bearer {token}"}
-                    )
-                    response.raise_for_status()
-                    items = response.json().get("items", [])
-                    if items:
-                        count = int(items[0].get("statistics", {}).get("likeCount", 0))
-                        previous = state.get("yt_like_count")
-                        if previous is not None and count > previous:
-                            delta = min(count - previous, 100)
-                            state["hay"] += delta
-                            state["likes"] += delta
-                            log(f"{delta} yeni beğeni! Samanlığa {delta} çuval eklendi.")
-                        state["yt_like_count"] = count
-            except Exception as exc:
-                log(f"Beğeni sayısı okunamadı: {type(exc).__name__}")
-            await asyncio.sleep(30)
-
-
 async def game_loop():
     while not stop_event.is_set():
         for dancer in state["players"]:
@@ -239,7 +210,7 @@ async def game_loop():
 @asynccontextmanager
 async def lifespan(app):
     stop_event.clear()
-    tasks = [asyncio.create_task(game_loop()), asyncio.create_task(youtube_chat_loop()), asyncio.create_task(youtube_like_loop())]
+    tasks = [asyncio.create_task(game_loop()), asyncio.create_task(youtube_chat_loop())]
     yield
     stop_event.set()
     for task in tasks:
