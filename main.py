@@ -15,6 +15,9 @@ class StartRequest(BaseModel):
     pin:str
     stream_key:str
 
+class StopRequest(BaseModel):
+    pin:str
+
 def stop_stream():
     global process, started_at
     with lock:
@@ -67,8 +70,8 @@ async def start(req:StartRequest):
     return {"ok":True,"message":"Yayın başlatıldı. YouTube önizlemesinin gelmesi biraz sürebilir."}
 
 @app.post("/api/stop")
-async def stop(pin:str):
-    if not os.getenv("ADMIN_PIN") or pin != os.getenv("ADMIN_PIN"):
+async def stop(req:StopRequest):
+    if not os.getenv("ADMIN_PIN") or req.pin != os.getenv("ADMIN_PIN"):
         raise HTTPException(403,"Yönetici PIN'i hatalı.")
     stop_stream()
     return {"ok":True,"message":"Yayın durduruldu."}
