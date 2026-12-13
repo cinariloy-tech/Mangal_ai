@@ -1,258 +1,78 @@
-import asyncio
-import os
-import random
-import time
-from collections import deque
-from contextlib import asynccontextmanager, suppress
+import os, re, asyncio, subprocess, threading, time
+from contextlib import asynccontextmanager
 from pathlib import Path
-
-import httpx
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
-ROOT = Path(__file__).parent
-STATIC = ROOT / "static"
-MAX_QUEUE = 15
-ROUND_SECONDS = 60
-MEMBER_SECONDS = 300
-GRID_W, GRID_H = 7, 5
+ROOT=Path(__file__).parent
+process=None
+lock=threading.Lock()
+started_at=None
 
-state = {
-    "round": 1, "status": "halay oynanıyor", "likes": 0, "comments": 0, "total_joined": 0,
-    "queue": [], "active": None, "players": [],
-    "logs": deque(maxlen=30), "last_event": "Halay başlıyor! Sohbete !katıl yaz."
-}
-clients = set()
-seen_messages = set()
-last_user_comment = {}
-stop_event = asyncio.Event()
+class StartRequest(BaseModel):
+    pin:str
+    stream_key:str
 
-
-def log(message):
-    state["logs"].appendleft({"text": message, "at": int(time.time())})
-
-
-def snapshot():
-    return {
-        "round": state["round"], "status": state["status"],
-        "likes": state["likes"], "comments": state["comments"], "total_joined": state["total_joined"],
-        "queue": [], "active": None, "players": list(state["players"]),
-        "logs": list(state["logs"]), "last_event": state["last_event"],
-        "max_players": MAX_QUEUE
-    }
-
-async def broadcast():
-    if not clients:
-        return
-    payload = snapshot()
-    dead = []
-    for ws in list(clients):
-        try:
-            await ws.send_json(payload)
-        except Exception:
-            dead.append(ws)
-    for ws in dead:
-        clients.discard(ws)
-
-
-def add_to_queue(name, is_member=False):
-    name = (name or "İzleyici").strip()[:28]
-    if any(p["name"].casefold() == name.casefold() for p in state["players"]):
-        return "Zaten halaydasın."
-    if len(state["players"]) >= MAX_QUEUE:
-        return "Halay dolu! En fazla 15 kişi katılabilir."
-    state["total_joined"] += 1
-    state["players"].append({
-        "name": name, "seconds": ROUND_SECONDS, "duration": ROUND_SECONDS,
-        "liked": False, "joined_at": time.time()
-    })
-    state["last_event"] = f"{name} halaya katıldı!"
-    log(f"{name} halaya katıldı. Süre: 1 dakika.")
-    return state["last_event"]
-
-
-def process_chat_message(author, message, is_member=False):
-    text = (message or "").strip()
-    name = (author or "İzleyici")[:28]
-    if not text:
-        return
-    key = f"{name}:{text}:{int(time.time() // 3)}"
-    if key in seen_messages:
-        return
-    seen_messages.add(key)
-    if len(seen_messages) > 4000:
-        seen_messages.clear()
-
-    command = text.casefold()
-    if command in ("!katıl", "!katil", "katıl", "katil"):
-        add_to_queue(name, is_member)
-        return
-    if command in ("!begendim", "!beğendim"):
-        dancer = next((p for p in state["players"] if p["name"].casefold() == name.casefold()), None)
-        if not dancer:
-            log(f"{name}: Önce !katıl yazarak halaya katılmalısın.")
-            return
-        if dancer.get("liked"):
-            log(f"{name}: Beğeni ödülünü zaten kullandın.")
-            return
-        dancer["liked"] = True
-        dancer["seconds"] = MEMBER_SECONDS
-        dancer["duration"] = MEMBER_SECONDS
-        state["last_event"] = f"❤️ {name} beğeni ödülünü aldı! Süresi 5 dakikaya çıktı."
-        log(state["last_event"])
-        return
-
-    now = time.time()
-    if now - last_user_comment.get(name, 0) < 8:
-        return
-    last_user_comment[name] = now
-    state["comments"] += 1
-    log(f"{name}: halaya destek verdi.")
-
-async def youtube_access_token(client):
-    refresh = os.getenv("YOUTUBE_REFRESH_TOKEN")
-    client_id = os.getenv("YOUTUBE_CLIENT_ID")
-    client_secret = os.getenv("YOUTUBE_CLIENT_SECRET")
-    if not all((refresh, client_id, client_secret)):
-        return None
-    try:
-        response = await client.post("https://oauth2.googleapis.com/token", data={
-            "client_id": client_id, "client_secret": client_secret,
-            "refresh_token": refresh, "grant_type": "refresh_token"
-        })
-        response.raise_for_status()
-        return response.json().get("access_token")
-    except Exception as exc:
-        log(f"YouTube kimlik doğrulama hatası: {type(exc).__name__}")
-        return None
-
-
-async def discover_live_chat(client, token):
-    explicit = os.getenv("YOUTUBE_LIVE_CHAT_ID")
-    if explicit:
-        return explicit
-    try:
-        response = await client.get(
-            "https://www.googleapis.com/youtube/v3/liveBroadcasts",
-            params={"part": "snippet", "broadcastStatus": "active", "mine": "true"},
-            headers={"Authorization": f"Bearer {token}"}
-        )
-        response.raise_for_status()
-        items = response.json().get("items", [])
-        if items:
-            return items[0].get("snippet", {}).get("liveChatId")
-    except Exception as exc:
-        log(f"Aktif yayın bulunamadı: {type(exc).__name__}")
-    return None
-
-
-async def youtube_chat_loop():
-    async with httpx.AsyncClient(timeout=25) as client:
-        while not stop_event.is_set():
-            token = await youtube_access_token(client)
-            if not token:
-                await asyncio.sleep(15)
-                continue
-            chat_id = await discover_live_chat(client, token)
-            if not chat_id:
-                await asyncio.sleep(12)
-                continue
-            page_token = None
-            log("YouTube canlı sohbet bağlantısı kuruldu.")
-            while not stop_event.is_set():
-                try:
-                    params = {"liveChatId": chat_id, "part": "snippet,authorDetails", "maxResults": 200}
-                    if page_token:
-                        params["pageToken"] = page_token
-                    response = await client.get(
-                        "https://www.googleapis.com/youtube/v3/liveChat/messages",
-                        params=params, headers={"Authorization": f"Bearer {token}"}
-                    )
-                    if response.status_code == 401:
-                        break
-                    if response.status_code == 404:
-                        chat_id = None
-                        break
-                    response.raise_for_status()
-                    data = response.json()
-                    page_token = data.get("nextPageToken")
-                    for item in data.get("items", []):
-                        details = item.get("authorDetails", {})
-                        snippet = item.get("snippet", {})
-                        process_chat_message(
-                            details.get("displayName", "İzleyici"),
-                            snippet.get("displayMessage", ""),
-                            bool(details.get("isChatSponsor"))
-                        )
-                    await broadcast()
-                    await asyncio.sleep(max(2, data.get("pollingIntervalMillis", 5000) / 1000))
-                except Exception as exc:
-                    log(f"Sohbet bağlantısı yenileniyor: {type(exc).__name__}")
-                    await asyncio.sleep(8)
-                    break
-
-
-async def game_loop():
-    while not stop_event.is_set():
-        for dancer in state["players"]:
-            dancer["seconds"] = max(0, dancer["seconds"] - 1)
-        expired = [p["name"] for p in state["players"] if p["seconds"] <= 0]
-        if expired:
-            state["players"] = [p for p in state["players"] if p["seconds"] > 0]
-            for name in expired:
-                log(f"{name} halay süresini tamamladı.")
-            state["last_event"] = "Halay devam ediyor!"
-        await broadcast()
-        await asyncio.sleep(1)
-
+def stop_stream():
+    global process, started_at
+    with lock:
+        if process and process.poll() is None:
+            process.terminate()
+            try: process.wait(timeout=5)
+            except subprocess.TimeoutExpired: process.kill()
+        process=None
+        started_at=None
 
 @asynccontextmanager
 async def lifespan(app):
-    stop_event.clear()
-    tasks = [asyncio.create_task(game_loop()), asyncio.create_task(youtube_chat_loop())]
     yield
-    stop_event.set()
-    for task in tasks:
-        task.cancel()
-    for task in tasks:
-        with suppress(asyncio.CancelledError):
-            await task
+    stop_stream()
 
+app=FastAPI(title="Halay Canlı Yayın",lifespan=lifespan)
+app.mount("/static",StaticFiles(directory=ROOT/"static"),name="static")
 
-app = FastAPI(title="YouTube Halay Oyunu", version="1.0.0", lifespan=lifespan)
-app.mount("/static", StaticFiles(directory=STATIC), name="static")
-
-
-@app.get("/")
+@app.get("/",response_class=HTMLResponse)
 async def home():
-    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-store"})
+    return (ROOT/"static"/"index.html").read_text(encoding="utf-8")
 
+@app.get("/api/status")
+async def status():
+    running=bool(process and process.poll() is None)
+    return {"streaming":running,"ffmpeg":bool(__import__("shutil").which("ffmpeg"))}
 
-@app.get("/api/state")
-async def get_state():
-    return snapshot()
+@app.post("/api/start")
+async def start(req:StartRequest):
+    global process, started_at
+    pin=os.getenv("ADMIN_PIN","")
+    if not pin or req.pin != pin:
+        raise HTTPException(403,"Yönetici PIN'i hatalı veya Render'da ADMIN_PIN ayarlanmamış.")
+    key=req.stream_key.strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{8,80}",key):
+        raise HTTPException(400,"Yayın anahtarı biçimi geçersiz.")
+    if not __import__("shutil").which("ffmpeg"):
+        raise HTTPException(503,"FFmpeg sunucuda kurulu değil.")
+    with lock:
+        if process and process.poll() is None:
+            return {"ok":True,"message":"Yayın zaten açık."}
+        url="rtmp://a.rtmp.youtube.com/live2/"+key
+        cmd=["ffmpeg","-hide_banner","-loglevel","error","-re","-f","lavfi","-i","testsrc2=size=1280x720:rate=25","-f","lavfi","-i","anullsrc=channel_layout=stereo:sample_rate=44100","-c:v","libx264","-preset","ultrafast","-tune","zerolatency","-b:v","2500k","-maxrate","2500k","-bufsize","5000k","-pix_fmt","yuv420p","-g","50","-c:a","aac","-b:a","128k","-f","flv",url]
+        process=subprocess.Popen(cmd,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        started_at=time.time()
+        time.sleep(.5)
+        if process.poll() is not None:
+            process=None
+            raise HTTPException(500,"FFmpeg yayını başlatamadı. Anahtarı ve yayın ayarlarını kontrol et.")
+    return {"ok":True,"message":"Yayın başlatıldı. YouTube önizlemesinin gelmesi biraz sürebilir."}
 
+@app.post("/api/stop")
+async def stop(pin:str):
+    if not os.getenv("ADMIN_PIN") or pin != os.getenv("ADMIN_PIN"):
+        raise HTTPException(403,"Yönetici PIN'i hatalı.")
+    stop_stream()
+    return {"ok":True,"message":"Yayın durduruldu."}
 
 @app.get("/api/health")
 async def health():
-    return {"ok": True, "youtube_configured": bool(os.getenv("YOUTUBE_REFRESH_TOKEN") and os.getenv("YOUTUBE_CLIENT_ID") and os.getenv("YOUTUBE_CLIENT_SECRET")), "game": "running"}
-
-
-@app.websocket("/ws")
-async def websocket_endpoint(ws: WebSocket):
-    await ws.accept()
-    clients.add(ws)
-    await ws.send_json(snapshot())
-    try:
-        while True:
-            await ws.receive_text()
-    except WebSocketDisconnect:
-        clients.discard(ws)
-    except Exception:
-        clients.discard(ws)
-
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=int(os.getenv("PORT", "8000")))
+    return {"ok":True,"ffmpeg":bool(__import__("shutil").which("ffmpeg"))}
