@@ -62,6 +62,7 @@ function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||
 new ResizeObserver(resize).observe(canvas);resize();
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();dancers.forEach(d=>{const s=t*3+d.phase;d.root.position.y=.25+Math.abs(Math.sin(s))*0.13;d.root.rotation.y=Math.sin(s*.5)*.08;d.arms.forEach(a=>{a.pivot.rotation.z=a.side*(.65+Math.sin(s)*.22);a.pivot.rotation.x=Math.sin(s+1)*.18});d.legs.forEach(l=>{l.pivot.rotation.x=Math.sin(s+l.side)*.42})});disk.rotation.y=Math.sin(t*.15)*.025;renderer.render(scene,camera)}
 animate();
+window.setPlayerCount=(count)=>dancers.forEach((d,i)=>{d.root.visible=i<count});
 </script>
 <script>
 const $=id=>document.getElementById(id);
@@ -87,7 +88,7 @@ async function refresh(){try{
  $("chatState").textContent=s.chat_connected?"🟢 "+s.chat_message:"🟠 "+(s.chat_message||"Sohbet bağlantısı bekleniyor");
  const g=await fetch("/api/game-state");const game=await g.json();
  $("players").textContent=game.count+"/30";$("total").textContent=game.total;
- dancers.forEach((d,i)=>{d.root.visible=i<game.count});
+ if(window.setPlayerCount)window.setPlayerCount(game.count);
  $("roster").innerHTML=game.players.map(p=>'<span style="background:#304735;border-radius:20px;padding:5px 9px;font-size:12px">'+escapeHtml(p.name)+'</span>').join("");
  if(!s.ffmpeg)$("status").textContent="Sunucuda FFmpeg kurulu değil; dağıtım ayarları kontrol edilmeli.";
  }catch{}}
