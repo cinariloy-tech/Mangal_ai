@@ -50,7 +50,7 @@ def snapshot():
         "found": state["found"], "likes": state["likes"], "comments": state["comments"],
         "cheer": state["cheer"], "queue": list(state["queue"]), "active": state["active"],
         "logs": list(state["logs"]), "searched": list(state["searched"]),
-        "players": list(state["players"]), "last_event": state["last_event"],
+        "players": list(state["players"]), "needle_cell": state["needle_cell"], "last_event": state["last_event"],
         "max_queue": MAX_QUEUE, "round_seconds": ROUND_SECONDS
     }
 
