@@ -55,7 +55,7 @@ function layoutPlayers(players){
  for(const [name,d] of dancers){if(!names.has(name)){scene.remove(d.group);d.tag.remove();dancers.delete(name)}}
  players.forEach((p,i)=>{let d=dancers.get(p.name);if(!d){d=makeDancer(p.name,i);dancers.set(p.name,d)}d.index=i;d.seconds=p.seconds;d.liked=p.liked;});
 }
-function render(d){data=d;const players=d.players||[];$("count").textContent=players.length+"/15 🕺";$("qcount").textContent=players.length+"/15";$("total").textContent=d.comments??0;$("queue").textContent=players.length?players.map(p=>p.name+(p.liked?" ❤️":"")).join(" · "):"İlk oyuncular bekleniyor…";$("event").textContent=players.length?"Halay devam ediyor! Katılmak için !katıl · 5 dakika için !begendim":"Halay meydanı seni bekliyor! Sohbete !katıl yaz.";
+function render(d){data=d;const players=d.players||[];$("count").textContent=players.length+"/15 🕺";$("qcount").textContent=players.length+"/15";$("total").textContent=d.total_joined??0;$("queue").textContent=players.length?players.map(p=>p.name+(p.liked?" ❤️":"")).join(" · "):"İlk oyuncular bekleniyor…";$("event").textContent=players.length?"Halay devam ediyor! Katılmak için !katıl · 5 dakika için !begendim":"Halay meydanı seni bekliyor! Sohbete !katıl yaz.";
  layoutPlayers(players);
  const current=new Set(players.map(p=>p.name));for(const n of current)if(!lastNames.has(n))announce(n+" halaya katıldı!");lastNames=current;
 }
