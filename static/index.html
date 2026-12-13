@@ -12,10 +12,10 @@
 <body>
 <main>
 <header class="head"><div class="brand">🕺 HALAY MEYDANI</div><div class="live" id="live">● YAYIN KAPALI</div></header>
-<section class="stage"><canvas id="scene"></canvas><div class="stageTitle">3D HALAY SAHNESİ</div><div class="stageTag">● 3 BOYUTLU GÖRÜNÜM</div></section>
-<section class="stats"><div class="stat"><small>Halaydakiler</small><b id="players">0/15</b></div><div class="stat"><small>Beğeni ödülü</small><b>5 DK ❤️</b></div><div class="stat"><small>Toplam katılım</small><b id="total">0</b></div></section>
-<section class="bar"><b>💬 YouTube Sohbet Komutları</b><p><b>!katıl</b> — Halaya katıl</p><p><b>!begendim</b> — Katılımcı süresine 5 dakika ekle</p></section>
-<details class="admin" open><summary>⚙️ YAYIN KONTROLÜ</summary><div class="fields"><input id="pin" type="password" placeholder="Yönetici PIN'i"><div class="keyline"><input id="key" type="password" placeholder="YouTube Stream Key"><button id="show" type="button">Göster</button></div><div class="buttons"><button class="start" id="start">▶ A — YAYINI BAŞLAT</button><button class="stop" id="stop">■ YAYINI DURDUR</button></div><div class="status" id="status">Yayın açmak için PIN ve Stream Key gir.</div><div class="hint">A tuşu: Yayını başlatır. Sahne şu anda 3D animasyonlu demo karakterleri gösterir; YouTube sohbetinden gerçek oyuncu ekleme ve oyun ekranını yayına aktarma henüz bağlı değildir.</div></div></details>
+<section class="stage"><canvas id="scene"></canvas><div class="stageTitle">3D HALAY SAHNESİ</div><div class="stageTag">● 30 KİŞİLİK ÇEMBER</div></section>
+<section class="stats"><div class="stat"><small>Halaydakiler</small><b id="players">0/30</b></div><div class="stat"><small>Beğeni ödülü</small><b>5 DK ❤️</b></div><div class="stat"><small>Toplam katılım</small><b id="total">0</b></div></section>
+<section class="bar"><b>💬 YouTube Sohbet Komutları</b><p><b>!katıl</b> — Halaya katıl</p><p><b>!begendim</b> — Katılımcı süresine 5 dakika ekle</p><button id="music" type="button" style="background:#e8c77b;color:#302513;margin-top:8px">♫ ÖZGÜN HALAY RİTMİNİ AÇ</button><p id="musicState">Müzik, düğmeye dokununca başlar.</p></section>
+<details class="admin" open><summary>⚙️ YAYIN KONTROLÜ</summary><div class="fields"><input id="pin" type="password" placeholder="Yönetici PIN'i"><div class="keyline"><input id="key" type="password" placeholder="YouTube Stream Key"><button id="show" type="button">Göster</button></div><div class="buttons"><button class="start" id="start">▶ A — YAYINI BAŞLAT</button><button class="stop" id="stop">■ YAYINI DURDUR</button></div><div class="status" id="status">Yayın açmak için PIN ve Stream Key gir.</div><div class="hint">A tuşu: Yayını başlatır. 3D çember sahnesi ve 30 kişilik kapasite hazır. YouTube sohbet bağlantısı ve oyun görüntüsünü canlı yayına aktarma henüz kurulmadı.</div></div></details>
 </main>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
@@ -55,7 +55,7 @@ function makeDancer(i){
  const scarf=new THREE.Mesh(new THREE.BoxGeometry(.16,.09,.58),new THREE.MeshStandardMaterial({color:0xe6cf9b}));scarf.position.set(0,1.48,.12);root.add(scarf);
  dancers.push({root,arms,legs,phase:i*.65});
 }
-for(let i=0;i<8;i++)makeDancer(i);
+for(let i=0;i<30;i++){makeDancer(i);const a=i/30*Math.PI*2;const d=dancers[i];d.root.position.set(Math.sin(a)*4.35,.25,Math.cos(a)*4.35);d.root.rotation.y=a+Math.PI;}
 for(let i=0;i<18;i++){const a=i/18*Math.PI*2;const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,1.35,8),new THREE.MeshStandardMaterial({color:0x705536}));post.position.set(Math.cos(a)*7,.55,Math.sin(a)*7);scene.add(post);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshStandardMaterial({color:0xffd887,emissive:0xff9b35,emissiveIntensity:1.6}));lamp.position.set(Math.cos(a)*7,1.28,Math.sin(a)*7);scene.add(lamp)}
 const clock=new THREE.Clock();
 function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||330;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
@@ -65,6 +65,19 @@ animate();
 </script>
 <script>
 const $=id=>document.getElementById(id);
+let audioCtx=null,musicOn=false,musicTimer=null,step=0;
+function startOriginalRhythm(){
+ if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==="suspended")audioCtx.resume();
+ const beat=()=>{if(!musicOn)return;const now=audioCtx.currentTime;
+  const kick=audioCtx.createOscillator(),kg=audioCtx.createGain();kick.type="sine";kick.frequency.setValueAtTime(115,now);kick.frequency.exponentialRampToValueAtTime(48,now+.12);kg.gain.setValueAtTime(.0001,now);kg.gain.exponentialRampToValueAtTime(.22,now+.008);kg.gain.exponentialRampToValueAtTime(.0001,now+.18);kick.connect(kg).connect(audioCtx.destination);kick.start(now);kick.stop(now+.2);
+  if(step%2===1){const n=audioCtx.createBufferSource(),buf=audioCtx.createBuffer(1,audioCtx.sampleRate*.09,audioCtx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,2);n.buffer=buf;const g=audioCtx.createGain();g.gain.value=.09;n.connect(g).connect(audioCtx.destination);n.start(now)}
+  if(step%4===2){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="triangle";o.frequency.value=[196,220,247,220][Math.floor(step/4)%4];g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.045,now+.02);g.gain.exponentialRampToValueAtTime(.0001,now+.22);o.connect(g).connect(audioCtx.destination);o.start(now);o.stop(now+.24)}
+  step++;musicTimer=setTimeout(beat,360);
+ };beat();
+}
+$("music").onclick=()=>{musicOn=!musicOn;if(musicOn){startOriginalRhythm();$("music").textContent="♫ MÜZİĞİ KAPAT";$("musicState").textContent="Özgün ritim çalıyor (bu ses şu an yalnızca tarayıcıda)."}else{clearTimeout(musicTimer);$("music").textContent="♫ ÖZGÜN HALAY RİTMİNİ AÇ";$("musicState").textContent="Müzik kapalı."}};
+
 async function act(which){const pin=$("pin").value,key=$("key").value;$("status").textContent="İşlem yapılıyor…";try{const body=which==="start"?{pin,stream_key:key}:{pin};const res=await fetch(which==="start"?"/api/start":"/api/stop",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await res.json();$("status").textContent=data.message||data.detail||"İşlem tamamlandı";if(res.ok&&which==="start")$("key").value="";await refresh()}catch(e){$("status").textContent="Sunucuya bağlanılamadı."}}
 $("start").onclick=()=>act("start");$("stop").onclick=()=>act("stop");$("show").onclick=()=>{$("key").type=$("key").type==="password"?"text":"password";$("show").textContent=$("key").type==="text"?"Gizle":"Göster"};
 document.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="a"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)&&!e.repeat){e.preventDefault();act("start")}});
