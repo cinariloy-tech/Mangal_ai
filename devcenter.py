@@ -240,6 +240,35 @@ async def run_task(pid: str, body: TaskCreate, _: None = Depends(require_dev_tok
         "Return JSON keys approved (boolean), findings (array), next_steps (array). Never claim code was executed.\n"
         f"REQUEST={body.instruction}\nPLAN={json.dumps(plan,ensure_ascii=False)}\n"
         f"STATIC_CHECKS={json.dumps(task['checks'],ensure_ascii=False)}\nCHANGES={json.dumps(changed,ensure_ascii=False)}",json_mode=True))
+    if review.get("approved") is not True or any(x["status"] == "failed" for x in task["checks"]):
+        task["status"] = "repairing"
+        repaired = parse_json(await gemini(
+            "You are the implementation engineer. Apply one repair pass based on reviewer findings and static checks. "
+            "Return JSON with key files: array of {path,content}; complete file contents only. Do not run code or claim execution. "
+            "Do not add hidden files, binaries, shell scripts, or paths outside the project.\\n"
+            f"REQUEST={body.instruction}\\nREVIEW={json.dumps(review,ensure_ascii=False)}\\n"
+            f"CHECKS={json.dumps(task['checks'],ensure_ascii=False)}\\nCURRENT={json.dumps(changed,ensure_ascii=False)}",json_mode=True))
+        repair_files = repaired.get("files")
+        if isinstance(repair_files, list) and 0 < len(repair_files) <= 25:
+            fixed = []
+            for item in repair_files:
+                if not isinstance(item, dict) or not isinstance(item.get("path"), str) or not isinstance(item.get("content"), str):
+                    raise HTTPException(502, "Gemini düzeltme çıktısı geçersiz.")
+                if len(item["content"]) > 180_000:
+                    raise HTTPException(413, "Düzeltilen dosya 180 KB sınırını aşıyor.")
+                fixed.append((safe_file(folder, item["path"]), item["path"], item["content"]))
+            for path, rel, content in fixed:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+                if rel not in task["changed_files"]:
+                    task["changed_files"].append(rel)
+                changed[rel] = content
+            task["checks"] = static_checks(folder, task["changed_files"])
+            review = parse_json(await gemini(
+                "Independently re-review this one repaired implementation. Return JSON keys approved (boolean), findings (array), next_steps (array). "
+                "Never claim runtime execution.\\n"
+                f"REQUEST={body.instruction}\\nCHECKS={json.dumps(task['checks'],ensure_ascii=False)}\\n"
+                f"FILES={json.dumps(changed,ensure_ascii=False)}",json_mode=True))
     task.update({"status":"reviewed" if review.get("approved") is True and all(x["status"] != "failed" for x in task["checks"]) else "needs_attention","review":review})
     return task
 
