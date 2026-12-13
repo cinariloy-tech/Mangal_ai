@@ -1,109 +1,90 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#17251d"><title>Samanlıkta İnek Avı</title>
 <style>
-:root{color-scheme:dark;--bg:#111a15;--panel:#1b2920;--panel2:#24352a;--line:#34483a;--text:#f4f2e8;--muted:#b0b9a9;--gold:#e8b85c;--green:#8fca82}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#24392b 0,#111a15 65%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100dvh}
-header{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #ffffff14;background:#101a14c9;backdrop-filter:blur(12px);position:sticky;top:0;z-index:3}
-.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.3px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#e8b85c,#9c642d);display:grid;place-items:center;font-size:22px;color:#392817;box-shadow:0 5px 20px #0004}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:.5px}
-.live{display:flex;align-items:center;gap:7px;font-size:11px;color:#ffc5b9;border:1px solid #8d4b3c;background:#512d27;padding:6px 10px;border-radius:30px;font-weight:800;letter-spacing:.7px}.live i{width:7px;height:7px;background:#ff6b55;border-radius:50%;box-shadow:0 0 10px #ff6b55;animation:pulse 1.5s infinite}@keyframes pulse{50%{opacity:.35}}
-main{max-width:1240px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:17px}.gamecol{min-width:0}.gameframe{position:relative;aspect-ratio:16/9;min-height:300px;border:1px solid #53654d;border-radius:19px;overflow:hidden;background:linear-gradient(#a6c7a4 0%,#d8c98b 54%,#77643b 100%);box-shadow:0 18px 60px #0005}#world{width:100%;height:100%;display:block}.overlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:15px}.game-label{align-self:flex-start;padding:7px 11px;border:1px solid #ffffff45;border-radius:10px;background:#152319c9;backdrop-filter:blur(8px);font-size:11px;font-weight:750}.game-bottom{display:flex;justify-content:space-between;align-items:end;gap:10px}.event{background:#16251ddd;border:1px solid #ffffff35;padding:10px 13px;border-radius:12px;font-size:12px;max-width:75%;box-shadow:0 5px 20px #0003}.roundtag{background:#f4d68d;color:#47351d;padding:8px 11px;border-radius:10px;font-weight:850;font-size:11px;white-space:nowrap}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.stat{border:1px solid var(--line);background:#1b2920;border-radius:13px;padding:12px 13px;min-width:0}.stat .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}.stat .v{font-size:22px;font-weight:850;letter-spacing:-.8px;margin-top:2px}.stat .v.gold{color:var(--gold)}
-.panel{background:linear-gradient(160deg,#1d2b22,#18241c);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:0 12px 35px #0002}.panel h2{font-size:14px;margin:0 0 13px;display:flex;align-items:center;justify-content:space-between}.count{font-size:10px;color:var(--muted);font-weight:600}.activebox{background:#26392c;border:1px solid #4a674c;border-radius:12px;padding:12px;margin-bottom:13px}.activebox .k{font-size:10px;color:#b5c7ad;text-transform:uppercase;letter-spacing:.7px}.activebox .name{font-size:17px;font-weight:800;margin-top:4px}.timer{font-size:12px;color:var(--gold);font-weight:800;margin-top:4px}.queue{display:flex;flex-direction:column;gap:6px;max-height:400px;overflow:auto}.queueitem{display:flex;align-items:center;gap:9px;padding:8px 9px;background:#ffffff08;border:1px solid #ffffff0d;border-radius:10px}.num{width:23px;height:23px;border-radius:7px;background:#334b38;color:#d4e7c9;display:grid;place-items:center;font-size:10px;font-weight:800}.qname{font-size:12px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.qtime{font-size:10px;color:var(--muted)}.empty{font-size:12px;color:var(--muted);padding:14px 5px;text-align:center}
-.side{display:flex;flex-direction:column;gap:13px}.howto{font-size:12px;color:var(--muted);line-height:1.65}.howto b{color:var(--text)}.cmd{display:inline-block;padding:2px 6px;border-radius:5px;background:#314534;color:#d7efc9;font:11px ui-monospace,monospace}.feed{display:flex;flex-direction:column;gap:9px;max-height:245px;overflow:auto}.feeditem{font-size:11px;color:#d1d8cb;line-height:1.45;padding-left:10px;border-left:2px solid #657f58}.feeditem:first-child{border-color:var(--gold);color:#fff}.footer{text-align:center;color:#809082;font-size:10px;padding:22px 10px 28px}
-@media(max-width:850px){main{grid-template-columns:1fr;padding:12px}.side{display:grid;grid-template-columns:1fr 1fr}.gameframe{min-height:260px}.queue{max-height:260px}}
-@media(max-width:560px){header{height:58px;padding:0 13px}.brand{font-size:13px}.logo{width:34px;height:34px}.live{font-size:9px;padding:5px 8px}main{padding:9px;gap:10px}.gameframe{aspect-ratio:4/3;min-height:270px;border-radius:14px}.overlay{padding:9px}.stats{grid-template-columns:repeat(2,1fr);gap:7px;margin-top:8px}.stat{padding:10px}.stat .v{font-size:19px}.side{grid-template-columns:1fr}.panel{padding:13px}.queue{max-height:190px}.feed{max-height:170px}}
+:root{color-scheme:dark;--gold:#f1c66b;--glass:rgba(17,28,20,.78);--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17251d;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;overscroll-behavior:none}
+#app{height:100dvh;width:100vw;position:relative;overflow:hidden;background:linear-gradient(#a9c89e,#d9c88b 58%,#735533)}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:absolute;z-index:3;top:env(safe-area-inset-top,0);left:0;right:0;height:52px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(13,25,17,.84),rgba(13,25,17,.42));border-bottom:1px solid #ffffff20;backdrop-filter:blur(9px)}
+.brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:850;letter-spacing:.1px}.logo{width:31px;height:31px;border-radius:10px;background:linear-gradient(145deg,#f1c66b,#a66b30);display:grid;place-items:center;font-size:19px}
+.topright{display:flex;align-items:center;gap:7px}.round{font-size:10px;font-weight:850;color:#47341c;background:#f4d58d;padding:6px 9px;border-radius:20px}.live{font-size:9px;font-weight:850;letter-spacing:.5px;color:#ffd2c9;border:1px solid #a45a4d;background:#582c26;padding:6px 8px;border-radius:20px;display:flex;align-items:center;gap:5px}.live i{width:6px;height:6px;border-radius:50%;background:#ff725d;box-shadow:0 0 8px #ff725d}
+.hud{position:absolute;z-index:2;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 62px);display:flex;justify-content:space-between;gap:7px;pointer-events:none}
+.pill{background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:7px 10px;backdrop-filter:blur(9px);box-shadow:0 4px 15px #0002;min-width:0}.pill small{display:block;font-size:9px;color:#c7d2c3;letter-spacing:.5px;text-transform:uppercase}.pill b{font-size:15px;line-height:1.25;display:block}.pill.gold b{color:var(--gold)}
+.announcement{position:absolute;z-index:3;left:50%;top:42%;transform:translate(-50%,-50%) scale(.96);width:min(88%,390px);padding:13px 16px;text-align:center;background:rgba(19,36,23,.91);border:1px solid #f0cb7c88;border-radius:16px;box-shadow:0 12px 40px #0005;font-size:14px;font-weight:750;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.announcement.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.bottom{position:absolute;z-index:3;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.now{align-self:flex-start;max-width:100%;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:9px 12px;backdrop-filter:blur(9px);box-shadow:0 4px 15px #0002;font-size:12px;line-height:1.35}.now strong{color:var(--gold)}
+.queuebar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:9px 11px;backdrop-filter:blur(9px);box-shadow:0 4px 15px #0002}.queueleft{min-width:0}.queueleft small{display:block;color:#c7d2c3;font-size:9px;letter-spacing:.5px;text-transform:uppercase}.names{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68vw}.sound{pointer-events:auto;border:1px solid #d9bd77;background:#f0cc7a;color:#352714;border-radius:10px;padding:8px 10px;font-size:10px;font-weight:850;white-space:nowrap}.sound.off{background:#29382d;color:#f5e6bd;border-color:#71836b}
+@media(min-width:650px){#app{max-width:520px;margin:0 auto;box-shadow:0 0 0 1px #ffffff18,0 0 80px #0008}.top,.hud,.bottom{max-width:520px}}
 </style>
 </head>
-<body>
-<header><div class="brand"><div class="logo">🌾</div><div>SAMANLIKTA İNEK AVI<small>İZLEYİCİLERİN OYNATTIĞI OTOMATİK OYUN</small></div></div><div class="live"><i></i> CANLI OYUN</div></header>
-<main>
-<section class="gamecol">
- <div class="gameframe"><canvas id="world"></canvas><div class="overlay"><div class="game-label">🐄 İNEK NEREDE SAKLANIYOR?</div><div class="game-bottom"><div class="event" id="event">Samanlık hazır. Sohbete <b>!katıl</b> yazarak sıraya gir!</div><div class="roundtag" id="round">TUR 1</div></div></div></div>
- <div class="stats">
-  <div class="stat"><div class="k">Bulunan inek</div><div class="v gold" id="found">0</div></div>
-  <div class="stat"><div class="k">Saman çuvalı</div><div class="v" id="hay">18</div></div>
-  <div class="stat"><div class="k">Beğeni desteği</div><div class="v" id="likes">0</div></div>
-  <div class="stat"><div class="k">Sohbet desteği</div><div class="v" id="comments">0</div></div>
- </div>
-</section>
-<aside class="side">
- <section class="panel"><h2>🧑‍🌾 Yardım sırası <span class="count" id="qcount">0 / 15</span></h2><div class="activebox"><div class="k">Şu an samanlıkta</div><div class="name" id="active">Sıradaki yardımcı bekleniyor</div><div class="timer" id="timer">Oyun otomatik devam ediyor</div></div><div class="queue" id="queue"><div class="empty">Henüz sırada kimse yok.<br>Canlı sohbete <span class="cmd">!katıl</span> yaz!</div></div></section>
- <section class="panel"><h2>💬 Nasıl oynanır?</h2><div class="howto"><b>1.</b> YouTube canlı sohbetine <span class="cmd">!katıl</span> yaz.<br><b>2.</b> Sıran gelince karakterin otomatik aramaya başlar.<br><b>3.</b> Normal sıra: 1 dakika. Kanal üyesi rozeti: 5 dakika.<br><b>4.</b> Her 10 sohbet yorumu aktif yardımcıya 10 saniye destek verir.<br><b>5.</b> Yeni beğeniler samanlığa çuval ekler. İnek bulununca yeni tur başlar.</div></section>
- <section class="panel"><h2>📢 Canlı olaylar</h2><div class="feed" id="feed"><div class="feeditem">Samanlık kapıları açıldı. İnek saklandı!</div></div></section>
-</aside>
-</main>
-<div class="footer">Samanlıkta İnek Avı · Oyun kendi kendine çalışır · İzleyiciler sohbetten katılır</div>
+<body><div id="app">
+<canvas id="world"></canvas>
+<header class="top"><div class="brand"><div class="logo">🌾</div><span>SAMANLIKTA İNEK AVI</span></div><div class="topright"><div class="round" id="round">TUR 1</div><div class="live"><i></i> CANLI</div></div></header>
+<div class="hud">
+ <div class="pill gold"><small>Bulunan inek</small><b id="found">0 🐄</b></div>
+ <div class="pill"><small>Saman çuvalı</small><b id="hay">18 🌾</b></div>
+ <div class="pill"><small>Beğeni</small><b id="likes">0 ❤️</b></div>
+</div>
+<div class="announcement" id="announcement"></div>
+<div class="bottom">
+ <div class="now" id="event">Samanlık hazır. Sohbete <strong>!katıl</strong> yazarak sıraya gir!</div>
+ <div class="queuebar"><div class="queueleft"><small>🧑‍🌾 Sıradaki yardımcılar · <span id="qcount">0/15</span></small><div class="names" id="queue">Sohbete !katıl yaz</div></div><button class="sound off" id="sound" type="button">🔇 SESİ AÇ</button></div>
+</div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-const $=id=>document.getElementById(id);let data=null,scene,camera,renderer,hayMeshes=[],player=null,cow=null,clock=new THREE.Clock();
-const canvas=$("world");
-function init3D(){
- if(!window.THREE){drawFallback();return}
- scene=new THREE.Scene();scene.background=new THREE.Color(0xb4c99d);scene.fog=new THREE.Fog(0xb4c99d,18,42);
- camera=new THREE.PerspectiveCamera(43,1,.1,100);camera.position.set(0,8,15);camera.lookAt(0,1,0);
- renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;
- scene.add(new THREE.HemisphereLight(0xe8f3d8,0x6a5739,2));
- const sun=new THREE.DirectionalLight(0xffefc6,2.2);sun.position.set(-5,10,8);sun.castShadow=true;scene.add(sun);
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,17),new THREE.MeshStandardMaterial({color:0x907444,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
- const wallMat=new THREE.MeshStandardMaterial({color:0x765036,roughness:1});
- for(let i=0;i<2;i++){let w=new THREE.Mesh(new THREE.BoxGeometry(24,.4,.45),wallMat);w.position.set(0,2.7,i? -7:7);scene.add(w)}
- const roof=new THREE.Mesh(new THREE.ConeGeometry(10,3,4),new THREE.MeshStandardMaterial({color:0x78452e}));roof.rotation.y=Math.PI/4;roof.position.set(0,5.1,0);roof.scale.set(1.3,1,1);scene.add(roof);
- const wood=new THREE.MeshStandardMaterial({color:0x986b42});for(let x of [-10.8,10.8]){let p=new THREE.Mesh(new THREE.BoxGeometry(.45,5,.45),wood);p.position.set(x,2.4,0);scene.add(p)}
- for(let i=0;i<9;i++){let beam=new THREE.Mesh(new THREE.BoxGeometry(.18,4.2,.18),wood);beam.position.set(-9+i*2.25,2.1,-6.5);scene.add(beam)}
- for(let i=0;i<5;i++){let bale=new THREE.Mesh(new THREE.BoxGeometry(2.5,.65,1.5),new THREE.MeshStandardMaterial({color:0xc99b43,roughness:1}));bale.position.set(-8+i*4, .34, -7.7);scene.add(bale)}
+const $=id=>document.getElementById(id),canvas=$("world");
+let data=null,scene,camera,renderer,player,cow,hayMeshes=[],clock,voiceOn=false,lastActive="",lastFound=0,lastEvent="";
+let announcementTimer=null;
+function speak(message){
+ if(!voiceOn||!("speechSynthesis"in window))return;
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang="tr-TR";u.rate=.94;u.pitch=1.02;
+ const voices=speechSynthesis.getVoices();const tr=voices.find(v=>v.lang.toLowerCase().startsWith("tr"));if(tr)u.voice=tr;
+ speechSynthesis.speak(u)}catch(e){}
+}
+function announce(message){$("announcement").textContent=message;$("announcement").classList.add("show");clearTimeout(announcementTimer);announcementTimer=setTimeout(()=>$("announcement").classList.remove("show"),3600);speak(message)}
+$("sound").addEventListener("click",()=>{voiceOn=!voiceOn;const b=$("sound");b.textContent=voiceOn?"🔊 SES AÇIK":"🔇 SESİ AÇ";b.classList.toggle("off",!voiceOn);if(voiceOn){if("speechSynthesis"in window){speechSynthesis.getVoices();speak("Sesli anonslar açıldı. Samanlığa hoş geldiniz!")}else{b.textContent="SES DESTEKLENMİYOR";voiceOn=false}}});
+if("speechSynthesis"in window)speechSynthesis.getVoices();
+function init(){
+ if(!window.THREE){fallback();return}
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xb2c99e);scene.fog=new THREE.Fog(0xb2c99e,19,42);
+ camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,10,17);camera.lookAt(0,1,0);
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;
+ scene.add(new THREE.HemisphereLight(0xeaf4d9,0x655036,2));
+ const sun=new THREE.DirectionalLight(0xffefc8,2.1);sun.position.set(-5,12,8);sun.castShadow=true;scene.add(sun);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(25,25),new THREE.MeshStandardMaterial({color:0x927343,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
+ const wall=new THREE.MeshStandardMaterial({color:0x765036,roughness:1}),wood=new THREE.MeshStandardMaterial({color:0x9a6b3f});
+ for(const x of [-9.5,9.5]){const p=new THREE.Mesh(new THREE.BoxGeometry(.5,5,.5),wood);p.position.set(x,2.4,-1);scene.add(p)}
+ for(let i=0;i<10;i++){const beam=new THREE.Mesh(new THREE.BoxGeometry(.18,4.4,.18),wood);beam.position.set(-9+i*2,2.1,-7);scene.add(beam)}
+ for(let z of [-8,8]){const w=new THREE.Mesh(new THREE.BoxGeometry(20,.35,.4),wall);w.position.set(0,2.4,z);scene.add(w)}
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(10.5,3.4,4),new THREE.MeshStandardMaterial({color:0x78452e}));roof.rotation.y=Math.PI/4;roof.position.set(0,5.2,-1);roof.scale.set(1.25,1,1);scene.add(roof);
+ const baleMat=[0xc89b43,0xd5ad56,0xb98b39].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
+ for(let i=0;i<24;i++){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(1.65,.95,1.3),baleMat[i%3]);b.position.y=.48;b.castShadow=true;g.add(b);for(let k=0;k<3;k++){const rope=new THREE.Mesh(new THREE.BoxGeometry(1.67,.025,.025),new THREE.MeshStandardMaterial({color:0x80602d}));rope.position.set(0,.24+k*.22,.66);g.add(rope)}g.position.set(((i%6)-2.5)*2.8,0,-6+Math.floor(i/6)*4.2);scene.add(g);hayMeshes.push(g)}
  cow=new THREE.Group();const white=new THREE.MeshStandardMaterial({color:0xf3eee0}),black=new THREE.MeshStandardMaterial({color:0x29251f}),pink=new THREE.MeshStandardMaterial({color:0xd78c83});
- const body=new THREE.Mesh(new THREE.BoxGeometry(1.5,.85,.8),white);body.position.y=.8;cow.add(body);
- const head=new THREE.Mesh(new THREE.BoxGeometry(.55,.6,.6),white);head.position.set(.82,1.05,0);cow.add(head);
- const nose=new THREE.Mesh(new THREE.BoxGeometry(.3,.22,.42),pink);nose.position.set(1.12,.88,0);cow.add(nose);
- for(let z of [-.25,.25]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),black);eye.position.set(1.05,1.2,z);cow.add(eye)}
- for(let x of [-.48,.48])for(let z of [-.25,.25]){let leg=new THREE.Mesh(new THREE.BoxGeometry(.16,.6,.16),black);leg.position.set(x,.3,z);cow.add(leg)}
- let spot=new THREE.Mesh(new THREE.SphereGeometry(.27,12,12),black);spot.scale.set(1,.5,.5);spot.position.set(-.2,1.17,.36);cow.add(spot);
- cow.position.set(0,-8,0);scene.add(cow);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(1.5,.85,.8),white);body.position.y=.8;cow.add(body);const head=new THREE.Mesh(new THREE.BoxGeometry(.55,.6,.6),white);head.position.set(.82,1.05,0);cow.add(head);const nose=new THREE.Mesh(new THREE.BoxGeometry(.3,.22,.42),pink);nose.position.set(1.12,.88,0);cow.add(nose);
+ for(let z of [-.25,.25]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),black);eye.position.set(1.05,1.2,z);cow.add(eye)}
+ for(let x of [-.48,.48])for(let z of [-.25,.25]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.16,.6,.16),black);leg.position.set(x,.3,z);cow.add(leg)}
+ const spot=new THREE.Mesh(new THREE.SphereGeometry(.27,12,12),black);spot.scale.set(1,.5,.5);spot.position.set(-.2,1.17,.36);cow.add(spot);cow.position.set(0,-10,0);scene.add(cow);
  player=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:0xe5b78a}),shirt=new THREE.MeshStandardMaterial({color:0x477c56}),pants=new THREE.MeshStandardMaterial({color:0x394a63});
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.55,4,8),shirt);torso.position.y=1;player.add(torso);
- const head2=new THREE.Mesh(new THREE.SphereGeometry(.22,12,12),skin);head2.position.y=1.58;player.add(head2);
- const hat=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,.13,12),new THREE.MeshStandardMaterial({color:0xb77d36}));hat.position.y=1.82;player.add(hat);
- for(let x of [-.13,.13]){let leg=new THREE.Mesh(new THREE.BoxGeometry(.13,.55,.14),pants);leg.position.set(x,.28,0);player.add(leg)}
- player.position.set(0,0,5);scene.add(player);
- rebuildHay();resize();window.addEventListener("resize",resize);animate();
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.55,4,8),shirt);torso.position.y=1;player.add(torso);const h=new THREE.Mesh(new THREE.SphereGeometry(.22,12,12),skin);h.position.y=1.58;player.add(h);const hat=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,.13,12),new THREE.MeshStandardMaterial({color:0xb77d36}));hat.position.y=1.82;player.add(hat);for(let x of [-.13,.13]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,.55,.14),pants);leg.position.set(x,.28,0);player.add(leg)}player.position.set(0,0,5);scene.add(player);
+ clock=new THREE.Clock();resize();window.addEventListener("resize",resize);animate()
 }
-function rebuildHay(){
- if(!scene)return;hayMeshes.forEach(m=>scene.remove(m));hayMeshes=[];
- const count=Math.max(12,Math.min(45,(data?.hay||18)));
- for(let i=0;i<count;i++){const x=((i%7)-3)*2.45,z=-4.7+Math.floor(i/7)*2.2;
-  const bale=new THREE.Group();const mat=new THREE.MeshStandardMaterial({color:[0xc89b43,0xd5ad56,0xb98b39][i%3],roughness:1});
-  const box=new THREE.Mesh(new THREE.BoxGeometry(1.65,.9,1.25),mat);box.position.y=.48;box.castShadow=true;box.receiveShadow=true;bale.add(box);
-  for(let k=0;k<3;k++){let line=new THREE.Mesh(new THREE.BoxGeometry(1.67,.025,.025),new THREE.MeshStandardMaterial({color:0x96702f}));line.position.set(0,.25+k*.22,.63);bale.add(line)}
-  bale.position.set(x,0,z);scene.add(bale);hayMeshes.push(bale)
- }
-}
-function resize(){if(!renderer)return;let w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
-function animate(){requestAnimationFrame(animate);if(!renderer)return;const t=clock.getElapsedTime();if(player){player.position.x+=((data?.players?.[0]?.cell%7-3)*2.2-player.position.x)*.025;player.position.z+=((-4+Math.floor((data?.players?.[0]?.cell||0)/7)*2.2)-player.position.z)*.025;player.position.y=Math.abs(Math.sin(t*5))*.035}renderer.render(scene,camera)}
-function drawFallback(){const ctx=canvas.getContext("2d");function paint(){const w=canvas.width=canvas.clientWidth*devicePixelRatio,h=canvas.height=canvas.clientHeight*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);ctx.fillStyle="#b6c99f";ctx.fillRect(0,0,w,h);ctx.fillStyle="#84633d";ctx.fillRect(0,h*.55,w,h*.45);for(let i=0;i<18;i++){let x=(i%6)*w/6+10,y=h*.45+Math.floor(i/6)*h*.13;ctx.fillStyle="#c99c45";ctx.fillRect(x,y,w/8,h/9)}ctx.fillStyle="#fff";ctx.font="24px sans-serif";ctx.fillText("🌾 Samanlık",20,35);requestAnimationFrame(paint)}paint()}
+function resize(){if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?52:43;camera.updateProjectionMatrix()}
+function animate(){requestAnimationFrame(animate);if(!renderer)return;const t=clock.getElapsedTime();if(player){const cell=data?.players?.[0]?.cell??0;const tx=((cell%7)-3)*1.9,tz=-5+Math.floor(cell/7)*3.5;player.position.x+=(tx-player.position.x)*.035;player.position.z+=(tz-player.position.z)*.035;player.position.y=Math.abs(Math.sin(t*5))*.04;player.rotation.y=Math.sin(t*2)*.08}renderer.render(scene,camera)}
+function fallback(){const c=canvas.getContext("2d");function paint(){const w=canvas.width=canvas.clientWidth*devicePixelRatio,h=canvas.height=canvas.clientHeight*devicePixelRatio;c.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);c.fillStyle="#b6c99f";c.fillRect(0,0,w,h);c.fillStyle="#84633d";c.fillRect(0,h*.42,w,h*.58);for(let i=0;i<24;i++){let x=(i%6)*w/6+8,y=h*.4+Math.floor(i/6)*h*.13;c.fillStyle="#c99c45";c.fillRect(x,y,w/8,h/9)}requestAnimationFrame(paint)}paint()}
 function render(d){
- const oldHay=data?.hay;data=d;
- $("round").textContent="TUR "+d.round;$("found").textContent=d.found;$("hay").textContent=d.hay;$("likes").textContent=d.likes;$("comments").textContent=d.comments;
- $("qcount").textContent=(d.queue.length+(d.active?1:0))+" / 15";
- $("active").textContent=d.active?.name||"Sıradaki yardımcı bekleniyor";
- $("timer").textContent=d.active?Math.max(0,d.active.seconds)+" saniye kaldı":"Oyun otomatik devam ediyor";
- $("event").textContent=d.last_event||"Samanlıkta arama sürüyor.";
- $("queue").innerHTML=d.queue.length?d.queue.map((p,i)=>'<div class="queueitem"><div class="num">'+(i+1)+'</div><div class="qname">'+esc(p.name)+'</div><div class="qtime">'+(p.member?"5 dk":"1 dk")+'</div></div>').join(""):'<div class="empty">Henüz sırada kimse yok.<br>Canlı sohbete <span class="cmd">!katıl</span> yaz!</div>';
- $("feed").innerHTML=d.logs.slice(0,12).map(x=>'<div class="feeditem">'+esc(x.text)+'</div>').join("");
- if(oldHay!==undefined&&oldHay!==d.hay)rebuildHay();
- if(d.found>(window.lastFound||0)){window.lastFound=d.found;showCow()}
+ const oldHay=data?.hay;data=d;$("round").textContent="TUR "+d.round;$("found").textContent=d.found+" 🐄";$("hay").textContent=d.hay+" 🌾";$("likes").textContent=d.likes+" ❤️";
+ $("qcount").textContent=(d.queue.length+(d.active?1:0))+"/15";$("queue").textContent=d.queue.length?d.queue.slice(0,5).map((p,i)=>(i+1)+". "+p.name).join("  ·  "):"Sohbete !katıl yaz";
+ $("event").textContent=d.active?d.active.name+" samanlıkta arıyor · "+Math.max(0,d.active.seconds)+" sn":(d.last_event||"Samanlıkta arama sürüyor.");
+ if(d.active?.name&&d.active.name!==lastActive){lastActive=d.active.name;announce(d.active.name+" samanlığa yardıma geldi!")}
+ if(!d.active)lastActive="";
+ if(d.found>lastFound){lastFound=d.found;const winner=(d.last_event||"").replace(/^🐄\s*/,"").replace(/\s*ineği buldu!?$/i,"");announce(winner?winner+" ineği buldu! Harika!":"İnek bulundu! Yeni tur başlıyor!");if(cow){cow.position.set(0,0,0);setTimeout(()=>{if(cow)cow.position.set(0,-10,0)},3600)}}
+ if(d.last_event&&d.last_event!==lastEvent&&d.last_event.includes("Yeni tur")){lastEvent=d.last_event}
+ if(oldHay!==undefined&&oldHay!==d.hay&&scene){/* bales remain visible as the haystack grows */for(let i=0;i<Math.min(18,d.hay-18);i++){const bale=new THREE.Mesh(new THREE.BoxGeometry(1.4,.8,1.2),new THREE.MeshStandardMaterial({color:0xc99c45}));bale.position.set(-7+(i%5)*3.3,.4,3+Math.floor(i/5)*1.8);scene.add(bale);hayMeshes.push(bale)}}
 }
-function showCow(){if(!cow)return;cow.position.set(0,0,0);setTimeout(()=>{if(cow)cow.position.set(0,-8,0)},3500)}
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-async function connect(){
- try{const proto=location.protocol==="https:"?"wss":"ws";const ws=new WebSocket(proto+"://"+location.host+"/ws");
- ws.onmessage=e=>{try{render(JSON.parse(e.data))}catch{}};
- ws.onclose=()=>setTimeout(connect,2500);ws.onerror=()=>ws.close();
- }catch{setTimeout(connect,3500)}
-}
-fetch("/api/state").then(r=>r.json()).then(render).catch(()=>{});
-init3D();connect();
-</script>
-</body></html>
+function connect(){const proto=location.protocol==="https:"?"wss":"ws",ws=new WebSocket(proto+"://"+location.host+"/ws");ws.onmessage=e=>{try{render(JSON.parse(e.data))}catch{}};ws.onclose=()=>setTimeout(connect,2500);ws.onerror=()=>ws.close()}
+fetch("/api/state").then(r=>r.json()).then(render).catch(()=>{});init();connect();
+</script></body></html>
