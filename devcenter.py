@@ -159,3 +159,9 @@ async def run_task(pid: str, body: TaskCreate, _: None = Depends(require_dev_tok
 async def get_task(tid: str, _: None = Depends(require_dev_token)):
     if tid not in TASKS: raise HTTPException(404,"Görev bulunamadı.")
     return TASKS[tid]
+
+@router.get("/verify")
+async def verify_gemini(_: None = Depends(require_dev_token)):
+    # A minimal real generation request confirms both the saved key and model access.
+    answer = await gemini("Reply with exactly: MANGAL_GEMINI_OK")
+    return {"ok": "MANGAL_GEMINI_OK" in answer, "model": MODEL, "response": answer[:80]}
