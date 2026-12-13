@@ -31,8 +31,9 @@ function makeDancer(name,index){
  scene.add(group);const tag=document.createElement("div");tag.className="nameTag";tag.innerHTML="<span></span><em></em>";labels.appendChild(tag);
  return {group,leftArm,rightArm,legs,tag,name,phase:index*.6};
 }
+function fallbackScene(){const canvas=$("world"),ctx=canvas.getContext("2d");if(!ctx)return;let raf;function paint(){const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,1.5);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle="#789c55";ctx.fillRect(0,0,w,h);ctx.fillStyle="#b6a17b";ctx.beginPath();ctx.moveTo(w*.08,h*.38);ctx.lineTo(w*.92,h*.38);ctx.lineTo(w*.99,h*.78);ctx.lineTo(w*.01,h*.78);ctx.closePath();ctx.fill();for(let x=0;x<w;x+=38){ctx.strokeStyle="#9c8865";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,h*.38);ctx.lineTo(x-w*.05,h*.78);ctx.stroke()}for(let y=h*.43;y<h*.78;y+=30){ctx.strokeStyle="#9c8865";ctx.beginPath();ctx.moveTo(w*.04,y);ctx.lineTo(w*.96,y);ctx.stroke()}const ps=[...(data?.players||[])];ps.forEach((p,i)=>{const x=w/2+(i-(ps.length-1)/2)*Math.min(45,w/Math.max(ps.length,2)),y=h*.59+Math.sin(Date.now()/180+i)*5;ctx.fillStyle=["#c34c3e","#3477b7","#e0a52f","#7c4aa5","#29866c"][i%5];ctx.beginPath();ctx.arc(x,y-26,10,0,Math.PI*2);ctx.fill();ctx.fillRect(x-9,y-15,18,30);ctx.strokeStyle="#29374a";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-4,y+12);ctx.lineTo(x-7,y+28);ctx.moveTo(x+4,y+12);ctx.lineTo(x+7,y+28);ctx.stroke();ctx.fillStyle="#17251d";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText(p.name,x,y-42)});raf=requestAnimationFrame(paint)}paint();}
 function init(){
- if(!window.THREE){$("event").textContent="3D görüntü yüklenemedi. Sayfayı yenileyin.";return}
+ if(!window.THREE){$("event").textContent="Basit görüntü modu açık.";fallbackScene();return}
  scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc3dc);scene.fog=new THREE.Fog(0x9bc3dc,35,65);
  camera=new THREE.PerspectiveCamera(43,1,.1,120);camera.position.set(0,19,25);camera.lookAt(0,0,0);
  renderer=new THREE.WebGLRenderer({canvas:$("world"),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=false;
@@ -65,5 +66,5 @@ function animate(){requestAnimationFrame(animate);if(!renderer)return;const t=cl
  const pos=new THREE.Vector3(0,2.25,0).applyMatrix4(d.group.matrixWorld).project(camera);const sx=(pos.x*.5+.5)*w,sy=(-pos.y*.5+.5)*h;d.tag.style.left=sx+"px";d.tag.style.top=sy+"px";d.tag.querySelector("span").textContent=d.name;const sec=Math.max(0,d.seconds|0);d.tag.querySelector("em").textContent=(d.liked?"❤️ ":"")+Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
  });renderer.render(scene,camera)}
 function connect(){const ws=new WebSocket((location.protocol==="https:"?"wss":"ws")+"://"+location.host+"/ws");ws.onmessage=e=>{try{render(JSON.parse(e.data))}catch{}};ws.onclose=()=>setTimeout(connect,2500);ws.onerror=()=>ws.close()}
-fetch("/api/state").then(r=>r.json()).then(render).catch(()=>{});try{init();}catch(e){$("event").textContent="3D sahne açılamadı. Tarayıcınızın WebGL desteğini kontrol edin.";console.error(e)}connect();
+fetch("/api/state").then(r=>r.json()).then(render).catch(()=>{});try{init();}catch(e){$("event").textContent="Basit görüntü modu açık.";console.error(e);fallbackScene()}connect();
 </script></body></html>
