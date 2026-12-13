@@ -10,3 +10,11 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
+      - key: AI_BASE_URL
+        value: https://router.huggingface.co/v1
+      - key: AI_MODEL
+        value: Qwen/Qwen3-4B-Instruct-2507
+      - key: AI_PROVIDER
+        value: Hugging Face Inference
+      - key: HF_TOKEN
+        sync: false
