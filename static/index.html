@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#17251d"><title>Samanlıkta İğne Avı</title>
+<meta name="theme-color" content="#17251d"><title>Bahçede İğne Avı</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17251d;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 #app{height:100dvh;width:100vw;position:relative;overflow:hidden;background:#927343}#world{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -12,9 +12,9 @@
 .bottom{position:absolute;z-index:3;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;flex-direction:column;gap:8px;pointer-events:none}.now{align-self:flex-start;max-width:100%;background:rgba(17,28,20,.82);border:1px solid #ffffff25;border-radius:12px;padding:9px 12px;font-size:12px}.queuebar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(17,28,20,.84);border:1px solid #ffffff25;border-radius:14px;padding:9px 11px;backdrop-filter:blur(8px)}.queueleft{min-width:0}.queueleft small{display:block;color:#c7d2c3;font-size:9px}.names{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68vw}.sound{pointer-events:auto;border:1px solid #d9bd77;background:#f0cc7a;color:#352714;border-radius:10px;padding:8px 10px;font-size:10px;font-weight:850;white-space:nowrap}
 @media(min-width:650px){#app{max-width:520px;margin:auto}.top,.hud,.bottom{max-width:520px}}
 </style></head><body><div id="app"><canvas id="world"></canvas>
-<header class="top"><div class="brand"><div class="logo">🪡</div><span>SAMANLIKTA İĞNE AVI</span></div><div class="topright"><div class="round" id="round">TUR 1</div><div class="live">🔴 CANLI</div></div></header>
+<header class="top"><div class="brand"><div class="logo">🪡</div><span>BAHÇEDE İĞNE AVI</span></div><div class="topright"><div class="round" id="round">TUR 1</div><div class="live">🔴 CANLI</div></div></header>
 <div class="hud"><div class="pill gold"><small>Bulunan iğne</small><b id="found">0 🪡</b></div><div class="pill"><small>Saman çuvalı</small><b id="hay">18 🌾</b></div><div class="pill"><small>Beğeni</small><b id="likes">0 ❤️</b></div></div>
-<div class="announcement" id="announcement"></div><div class="bottom"><div class="now" id="event">İğne samanların arasına saklandı. Sohbete <b>!katıl</b> yaz!</div>
+<div class="announcement" id="announcement"></div><div class="bottom"><div class="now" id="event">İğne çitli bahçede saklandı. Sohbete <b>!katıl</b> yaz!</div>
 <div class="queuebar"><div class="queueleft"><small>🧑‍🌾 Sıradaki yardımcılar · <span id="qcount">0/15</span></small><div class="names" id="queue">Sohbete !katıl yaz</div></div><button class="sound" id="sound">🔊 SESİ AÇ</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script>
 const $=id=>document.getElementById(id),canvas=$("world");let data=null,scene,camera,renderer,player,needle,clock,voiceOn=false,lastActive="",lastFound=0,timer;
@@ -23,18 +23,32 @@ function announce(s){$("announcement").textContent=s;$("announcement").classList
 $("sound").onclick=()=>{voiceOn=!voiceOn;$("sound").textContent=voiceOn?"🔊 SES AÇIK":"🔇 SESİ AÇ";if(voiceOn)speak("Sesli anonslar açıldı. İğne avı başlasın!")};
 function init(){
  if(!window.THREE){fallback();return}
- scene=new THREE.Scene();scene.background=new THREE.Color(0xb5c99e);scene.fog=new THREE.Fog(0xb5c99e,25,48);
- camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,14,22);camera.lookAt(0,0,-2);
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xa9c9e7);scene.fog=new THREE.Fog(0xa9c9e7,35,65);
+ // Yukarıdan çapraz, izometrik bahçe kamerası
+ camera=new THREE.PerspectiveCamera(43,1,.1,120);camera.position.set(16,23,22);camera.lookAt(0,0,0);
  renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;
- scene.add(new THREE.HemisphereLight(0xeaf4d9,0x655036,2));
- let sun=new THREE.DirectionalLight(0xffefc8,2);sun.position.set(-6,13,8);sun.castShadow=true;scene.add(sun);
- let floor=new THREE.Mesh(new THREE.PlaneGeometry(27,28),new THREE.MeshStandardMaterial({color:0x927343}));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
- let wood=new THREE.MeshStandardMaterial({color:0x805638});
- for(let x of [-12,12]){let wall=new THREE.Mesh(new THREE.BoxGeometry(.45,5,25),wood);wall.position.set(x,2.4,-1);scene.add(wall)}
- let back=new THREE.Mesh(new THREE.BoxGeometry(24,5,.45),wood);back.position.set(0,2.4,-13);scene.add(back);
- // Çatı özellikle yok: kamera samanlığın içini engelsiz görecek.
+ scene.add(new THREE.HemisphereLight(0xeaf5ff,0x52643b,2.1));
+ let sun=new THREE.DirectionalLight(0xfff0cf,2.2);sun.position.set(-9,18,11);sun.castShadow=true;scene.add(sun);
+ const grass=new THREE.MeshStandardMaterial({color:0x6e9b4c,roughness:1}),pathMat=new THREE.MeshStandardMaterial({color:0xb99a68,roughness:1}),wood=new THREE.MeshStandardMaterial({color:0x98653a}),darkWood=new THREE.MeshStandardMaterial({color:0x674329});
+ let ground=new THREE.Mesh(new THREE.PlaneGeometry(29,28),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+ // Bahçe içindeki toprak yürüyüş yolu
+ let path=new THREE.Mesh(new THREE.PlaneGeometry(4.2,23),pathMat);path.rotation.x=-Math.PI/2;path.position.set(0,-.095,0);scene.add(path);
+ // Çevre çiti: direkler ve yatay tahtalar
+ function fencePost(x,z){let p=new THREE.Mesh(new THREE.BoxGeometry(.28,1.7,.28),wood);p.position.set(x,.78,z);p.castShadow=true;scene.add(p);let cap=new THREE.Mesh(new THREE.ConeGeometry(.22,.28,4),darkWood);cap.position.set(x,1.75,z);cap.rotation.y=Math.PI/4;scene.add(cap)}
+ for(let x=-12;x<=12;x+=2){fencePost(x,-11);fencePost(x,11)}
+ for(let z=-11;z<=11;z+=2){fencePost(-12,z);fencePost(12,z)}
+ function rail(x1,z1,x2,z2,y){let dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);let r=new THREE.Mesh(new THREE.BoxGeometry(len,.16,.13),wood);r.position.set((x1+x2)/2,y,(z1+z2)/2);r.rotation.y=-Math.atan2(dz,dx);scene.add(r)}
+ for(let x=-12;x<12;x+=2){for(let y of [.48,1.12]){rail(x,-11,x+2,-11,y);rail(x,11,x+2,11,y)}}
+ for(let z=-11;z<11;z+=2){for(let y of [.48,1.12]){rail(-12,z,-12,z+2,y);rail(12,z,12,z+2,y)}}
+ // Ön tarafta küçük bahçe kapısı boşluğu ve kapı
+ let gate=new THREE.Group();for(let x of [-.85,.85]){let p=new THREE.Mesh(new THREE.BoxGeometry(.13,1.35,.13),darkWood);p.position.set(x,.65,0);gate.add(p)}for(let y of [.35,.95]){let r=new THREE.Mesh(new THREE.BoxGeometry(1.7,.13,.12),wood);r.position.set(0,y,0);gate.add(r)}gate.position.set(0,0,11);scene.add(gate);
+ // Çimen kümeleri, çiçekler ve köşe çalıları
+ const flowerMats=[0xf4d66d,0xf1eee0,0xe88b83].map(c=>new THREE.MeshStandardMaterial({color:c}));
+ for(let i=0;i<42;i++){let x=((i*17)%220)/10-11,z=((i*29)%190)/10-9;let stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.28,5),new THREE.MeshStandardMaterial({color:0x386b32}));stem.position.set(x,.12,z);scene.add(stem);let bloom=new THREE.Mesh(new THREE.SphereGeometry(.12,7,7),flowerMats[i%3]);bloom.position.set(x,.3,z);scene.add(bloom)}
+ for(let [x,z] of [[-10,-9],[10,-9],[-10,9],[10,9]]){let bush=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),new THREE.MeshStandardMaterial({color:0x3f773d}));bush.position.set(x,.75,z);bush.scale.set(1.2,.9,1);bush.castShadow=true;scene.add(bush)}
+ // Bahçeye dağılmış saman balyaları; aralarında iğne saklı
  const hayMats=[0xc99b43,0xd7ad55,0xb98b39].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
- for(let i=0;i<35;i++){let x=((i%7)-3)*3.1,z=-9+Math.floor(i/7)*4.3;let bale=new THREE.Group();let box=new THREE.Mesh(new THREE.BoxGeometry(2.25,1.15,2.1),hayMats[i%3]);box.position.y=.58;box.castShadow=true;box.receiveShadow=true;bale.add(box);for(let k=0;k<3;k++){let rope=new THREE.Mesh(new THREE.BoxGeometry(2.27,.025,.025),new THREE.MeshStandardMaterial({color:0x76542b}));rope.position.set(0,.28+k*.28,1.06);bale.add(rope)}bale.position.set(x,0,z);scene.add(bale)}
+ for(let i=0;i<22;i++){let x=((i%6)-2.5)*3.5+(Math.floor(i/6)%2)*.7,z=-8+Math.floor(i/6)*4.4;let bale=new THREE.Group();let box=new THREE.Mesh(new THREE.BoxGeometry(1.8,.95,1.55),hayMats[i%3]);box.position.y=.48;box.castShadow=true;box.receiveShadow=true;bale.add(box);for(let k=0;k<3;k++){let rope=new THREE.Mesh(new THREE.BoxGeometry(1.82,.025,.025),darkWood);rope.position.set(0,.22+k*.24,.78);bale.add(rope)}bale.position.set(x,0,z);scene.add(bale)}
  player=new THREE.Group();let shirt=new THREE.MeshStandardMaterial({color:0x477c56}),skin=new THREE.MeshStandardMaterial({color:0xe5b78a});
  let body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.55,4,8),shirt);body.position.y=1;player.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,12),skin);head.position.y=1.58;player.add(head);player.position.set(0,0,7);scene.add(player);
  needle=new THREE.Group();let metal=new THREE.MeshStandardMaterial({color:0xe6edf2,metalness:.85,roughness:.2});let shaft=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.85,8),metal);shaft.rotation.z=Math.PI/2;needle.add(shaft);let eye=new THREE.Mesh(new THREE.TorusGeometry(.11,.025,8,16),metal);eye.position.x=-.44;needle.add(eye);needle.visible=false;scene.add(needle);
@@ -43,7 +57,7 @@ function init(){
 function resize(){if(!renderer)return;let w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?52:43;camera.updateProjectionMatrix()}
 function animate(){requestAnimationFrame(animate);if(!renderer)return;let t=clock.getElapsedTime(),cell=data?.players?.[0]?.cell??0,x=((cell%7)-3)*3.1,z=-9+Math.floor(cell/7)*4.3;if(player){player.position.x+=(x-player.position.x)*.045;player.position.z+=(z-player.position.z)*.045;player.position.y=Math.abs(Math.sin(t*5))*.035}if(needle?.visible)needle.rotation.y=t*1.5;renderer.render(scene,camera)}
 function fallback(){let c=canvas.getContext("2d");function p(){let w=canvas.width=canvas.clientWidth*devicePixelRatio,h=canvas.height=canvas.clientHeight*devicePixelRatio;c.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);c.fillStyle="#b5c99e";c.fillRect(0,0,w,h);for(let i=0;i<35;i++){let x=(i%7)*w/7+4,y=h*.28+Math.floor(i/7)*h*.13;c.fillStyle="#c99b43";c.fillRect(x,y,w/8,h/10)}requestAnimationFrame(p)}p()}
-function render(d){data=d;$("round").textContent="TUR "+d.round;$("found").textContent=d.found+" 🪡";$("hay").textContent=d.hay+" 🌾";$("likes").textContent=d.likes+" ❤️";$("qcount").textContent=(d.queue.length+(d.active?1:0))+"/15";$("queue").textContent=d.queue.length?d.queue.slice(0,5).map((p,i)=>(i+1)+". "+p.name).join(" · "):"Sohbete !katıl yaz";$("event").textContent=d.active?d.active.name+" iğneyi arıyor · "+Math.max(0,d.active.seconds)+" sn":(d.last_event||"İğne samanların arasında saklı.");
+function render(d){data=d;$("round").textContent="TUR "+d.round;$("found").textContent=d.found+" 🪡";$("hay").textContent=d.hay+" 🌾";$("likes").textContent=d.likes+" ❤️";$("qcount").textContent=(d.queue.length+(d.active?1:0))+"/15";$("queue").textContent=d.queue.length?d.queue.slice(0,5).map((p,i)=>(i+1)+". "+p.name).join(" · "):"Sohbete !katıl yaz";$("event").textContent=d.active?d.active.name+" iğneyi arıyor · "+Math.max(0,d.active.seconds)+" sn":(d.last_event||"İğne çitli bahçede saklı.");
  if(d.active?.name&&d.active.name!==lastActive){lastActive=d.active.name;announce(d.active.name+" iğne aramaya geldi!")}if(!d.active)lastActive="";
  if(d.found>lastFound){lastFound=d.found;announce("İğne bulundu! Harika iş! Yeni tur başlıyor.");if(needle){let cell=d.needle_cell??0;needle.position.set(((cell%7)-3)*3.1,1.45,-9+Math.floor(cell/7)*4.3);needle.visible=true;setTimeout(()=>{if(needle)needle.visible=false},3500)}}}
 function connect(){let ws=new WebSocket((location.protocol==="https:"?"wss":"ws")+"://"+location.host+"/ws");ws.onmessage=e=>{try{render(JSON.parse(e.data))}catch{}};ws.onclose=()=>setTimeout(connect,2500);ws.onerror=()=>ws.close()}
