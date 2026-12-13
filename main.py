@@ -15,6 +15,9 @@ ROOT = Path(__file__).parent
 app = FastAPI(title="Mangal AI", version="0.2.0", description="API-free personal AI workspace prototype")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
+from devcenter import router as devcenter_router
+app.include_router(devcenter_router)
+
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=12000)
