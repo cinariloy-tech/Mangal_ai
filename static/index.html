@@ -1,150 +1,63 @@
 <!doctype html>
-<html lang="tr"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f8fc"><title>Mangal AI — Kişisel çalışma alanı</title>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Mangal AI</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--side:#0e1527;--panel:#131d32;--panel2:#192640;--line:#263653;--txt:#edf3ff;--muted:#94a5c3;--accent:#9b9bff;--accent2:#c1c1ff;--green:#6ed6ae;--red:#ff9caa}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 Inter,system-ui,-apple-system,Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}
-.layout{min-height:100vh;display:grid;grid-template-columns:258px minmax(0,1fr)}aside{background:var(--side);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:18px}.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:800;padding:4px 5px}.logo{width:39px;height:39px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#8d91ff,#5e6ed4);box-shadow:0 7px 25px #777bff44}.version{margin-left:auto;font-size:10px;color:var(--muted);border:1px solid var(--line);padding:3px 7px;border-radius:20px}
-.new{width:100%;background:linear-gradient(120deg,#777ff1,#9a8aff);color:#11172a;border:0;border-radius:12px;padding:12px;font-weight:750}.nav{display:grid;gap:5px}.nav button{background:transparent;border:0;text-align:left;padding:10px 12px;border-radius:10px;color:var(--muted)}.nav button.active,.nav button:hover{background:var(--panel2);color:var(--txt)}.nav .ico{display:inline-block;width:26px;color:var(--accent2)}.side-label{font-size:10px;color:#7384a4;text-transform:uppercase;letter-spacing:1.5px;padding:7px 11px 0}.recent{display:grid;gap:4px;overflow:auto;max-height:30vh}.recent button{background:transparent;border:0;text-align:left;color:var(--muted);padding:8px 11px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.recent button:hover{background:var(--panel2);color:var(--txt)}.foot{margin-top:auto;border-top:1px solid var(--line);padding:14px 8px;color:var(--muted);font-size:11px}
-main{min-width:0;min-height:100vh;display:flex;flex-direction:column}.top{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid var(--line);background:#0d1424cc;position:sticky;top:0;z-index:2;backdrop-filter:blur(12px)}.top strong{font-size:15px}.state{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px}.model-btn{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:10px;padding:8px 12px;font-size:12px}.model-btn:disabled{opacity:.55}.dot{width:8px;height:8px;border-radius:50%;background:#d5a45e}.dot.ok{background:var(--green)}
-.view{width:min(100%,1000px);margin:0 auto;padding:30px 26px 120px}.hero{padding:8vh 0 30px}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2)}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1.7px;line-height:1.12;margin:12px 0}.sub{color:var(--muted);max-width:650px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px}.card{background:linear-gradient(145deg,#16233a,#111a2d);border:1px solid var(--line);border-radius:16px;padding:17px;text-align:left;min-height:104px}.card:hover{border-color:#7478c8;transform:translateY(-1px)}.card b{display:block;margin:5px 0}.card span{color:var(--muted);font-size:12px}.card .ci{font-size:19px}
-.messages{display:grid;gap:23px;padding:24px 0}.msg{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px}.avatar{width:34px;height:34px;border-radius:12px;background:#27375a;display:grid;place-items:center;font-weight:800;font-size:12px}.msg.ai .avatar{background:linear-gradient(135deg,#7478dc,#4a5c9d)}.bubble{white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 0;line-height:1.7}.msg.user .bubble{color:#d5e0f5}.msg.ai .bubble{color:#edf2ff}.msg .who{font-size:11px;color:var(--muted);margin-bottom:3px}
-.composer-wrap{position:fixed;bottom:0;left:258px;right:0;padding:18px 24px 22px;background:linear-gradient(transparent,var(--bg) 22%);z-index:3}.composer{max-width:950px;margin:auto;background:#151f34;border:1px solid #344565;border-radius:18px;padding:12px 14px;box-shadow:0 16px 55px #0005}.composer textarea{width:100%;resize:none;min-height:54px;max-height:180px;background:transparent;border:0;outline:0;color:var(--txt);padding:7px}.compose-row{display:flex;justify-content:space-between;align-items:center;gap:10px}.hint{font-size:10px;color:var(--muted)}.send{border:0;border-radius:11px;background:var(--accent);color:#10162b;font-weight:800;padding:10px 17px}.send:disabled{opacity:.5}
-.page{display:none}.page.active{display:block}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.panel h2{font-size:17px;margin:0 0 6px}.muted{color:var(--muted)}.field{width:100%;background:#0e1729;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--txt);outline:none}.field:focus{border-color:#8d91ff}.btn{border:1px solid var(--line);background:var(--panel2);padding:10px 14px;border-radius:10px}.btn.primary{background:var(--accent);color:#10162b;border-color:transparent;font-weight:800}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.result{white-space:pre-wrap;background:#0c1425;border:1px solid var(--line);border-radius:10px;padding:13px;margin-top:12px;overflow-wrap:anywhere}.notice{border-left:3px solid #d5a45e;padding:11px 14px;background:#30291d66;color:#e6d7b9;border-radius:0 10px 10px 0}.hidden{display:none!important}
-@media(max-width:760px){.layout{display:block}aside{padding:11px 12px 8px;gap:9px;border-right:0;border-bottom:1px solid var(--line)}.brand{font-size:17px}.logo{width:32px;height:32px}.new{display:none}.nav{display:flex;overflow-x:auto;gap:3px}.nav button{white-space:nowrap;padding:8px 10px;font-size:12px}.nav .ico{width:auto;margin-right:5px}.side-label,.recent,.foot{display:none}main{min-height:calc(100vh - 105px)}.top{height:48px;padding:0 16px}.view{padding:18px 15px 150px}.hero{padding:6vh 0 20px}.cards{gap:9px}.card{padding:13px;min-height:100px}.composer-wrap{left:0;padding:12px 12px 15px}.composer{padding:10px}.hint{max-width:55%;line-height:1.3}}
-@media(min-width:761px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
-
-/* Mangal AI — açık tema */
-:root{color-scheme:light;--bg:#f7f8fc;--side:#ffffff;--panel:#ffffff;--panel2:#f0f2f8;--line:#e1e5ef;--txt:#202538;--muted:#687187;--accent:#7775e8;--accent2:#6865d5;--green:#159b70;--red:#d94b62}
-body{background:var(--bg);color:var(--txt)}
-aside{background:var(--side)}
-.top{background:#ffffffed}
-.nav button.active,.nav button:hover,.recent button:hover{background:#f0f1fb;color:var(--txt)}
-.side-label{color:#8790a5}
-.card{background:linear-gradient(145deg,#ffffff,#f6f7fc);box-shadow:0 5px 18px #28345a0a}
-.card:hover{border-color:#aaa8ef}
-.avatar{background:#e7e9f5;color:#343b59}
-.msg.ai .avatar{background:linear-gradient(135deg,#8583ed,#b0aff8);color:#fff}
-.msg.user .bubble{color:#394158}
-.msg.ai .bubble{color:#252b3e}
-.composer-wrap{background:linear-gradient(transparent,var(--bg) 22%)}
-.composer{background:#ffffff;border-color:#dfe3ee;box-shadow:0 12px 40px #26345a12}
-.composer textarea{color:var(--txt)}
-.field{background:#fff;color:var(--txt)}
-.result{background:#f4f6fb;color:var(--txt)}
-.notice{background:#fff8e9;color:#72521b}
-.btn{background:#f4f5fa;color:var(--txt)}
-.model-btn{background:#f2f3fa;color:var(--txt)}
-.new{color:#fff}
-.send,.btn.primary{color:#fff}
-
-</style></head>
-<body><div class="layout">
-<aside>
- <div class="brand"><div class="logo">M</div>Mangal AI <span class="version">0.3</span></div>
- <button class="new" id="newChat">＋ Yeni sohbet</button>
- <div class="side-label">Çalışma alanı</div>
- <nav class="nav">
-  <button class="active" data-page="chat"><span class="ico">◉</span>Sohbet</button>
-  <button data-page="image"><span class="ico">▧</span>Görsel stüdyosu</button>
-  <button data-page="files"><span class="ico">▤</span>Dosya analizi</button>
-  <button data-page="tools"><span class="ico">⌘</span>Araç kutusu</button>
-  <button data-page="memory"><span class="ico">◷</span>Hafıza</button>
-  <button data-page="dev"><span class="ico">⌘</span>Yazılım merkezi</button>
-  <button data-page="system"><span class="ico">⚙</span>Sistem durumu</button>
- </nav>
- <div class="side-label">Son sohbetler</div><div class="recent" id="recent"></div>
- <div class="foot">Kişisel AI çalışma alanı<br>API'siz yerel araç çekirdeği</div>
+:root{color-scheme:light;--bg:#fff;--side:#f9f9f9;--text:#252525;--muted:#777;--line:#e8e8e8;--hover:#ededed;--accent:#222}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,textarea{font:inherit}button{cursor:pointer}
+.app{height:100dvh;display:flex;overflow:hidden}.sidebar{width:260px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px;gap:12px}.brand{display:flex;align-items:center;justify-content:space-between;padding:5px 4px 14px;font-size:18px;font-weight:700}.brand small{font-size:11px;color:var(--muted);font-weight:500}.new{border:1px solid var(--line);background:#fff;border-radius:10px;text-align:left;padding:11px 12px}.new:hover,.chat-item:hover,.icon-btn:hover{background:var(--hover)}.section{font-size:12px;color:var(--muted);padding:14px 8px 3px}.chats{overflow:auto;display:grid;gap:3px}.chat-item{border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#444}.chat-item.active{background:#eaeaea}.side-foot{margin-top:auto;color:var(--muted);font-size:12px;padding:8px}
+.main{min-width:0;flex:1;display:flex;flex-direction:column;position:relative}.top{height:58px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--line)}.top strong{font-size:15px;font-weight:600}.status{margin-left:auto;font-size:12px;color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bbb;margin-right:6px}.dot.ok{background:#20a464}.icon-btn{width:36px;height:36px;border:0;background:transparent;border-radius:8px;font-size:20px}.messages{flex:1;overflow:auto;padding:34px 18px 24px}.thread{max-width:760px;margin:0 auto}.welcome{min-height:52vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}.welcome h1{font-size:30px;font-weight:600;letter-spacing:-.8px;margin:0 0 8px}.welcome p{color:var(--muted);margin:0}.message{display:flex;gap:14px;margin:0 auto 25px;max-width:760px}.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:#e9e9e9;font-size:12px;font-weight:700}.message.assistant .avatar{background:#222;color:white}.body{min-width:0;flex:1;padding-top:2px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.body p{margin:0 0 10px}.body pre{white-space:pre-wrap;background:#f5f5f5;border-radius:10px;padding:12px;overflow:auto}.composer-wrap{padding:10px 18px 22px;background:linear-gradient(transparent,#fff 20%)}.composer{max-width:760px;margin:0 auto;border:1px solid #d9d9d9;border-radius:22px;padding:12px 12px 9px;box-shadow:0 3px 12px #00000008}.composer:focus-within{border-color:#aaa}.composer textarea{display:block;width:100%;border:0;outline:0;resize:none;min-height:34px;max-height:180px;padding:4px 6px;background:transparent;color:var(--text);line-height:1.5}.composer-bottom{display:flex;justify-content:space-between;align-items:center;padding:5px 2px 0 6px}.hint{font-size:11px;color:#999}.send{width:36px;height:36px;border:0;border-radius:50%;background:#222;color:#fff;font-size:19px}.send:disabled{background:#ccc;cursor:default}.disclaimer{text-align:center;color:#999;font-size:11px;padding-top:8px}.mobile-backdrop{display:none}
+@media(max-width:700px){.sidebar{position:fixed;z-index:5;inset:0 auto 0 0;transform:translateX(-105%);transition:transform .2s;box-shadow:8px 0 30px #0001}.sidebar.open{transform:translateX(0)}.mobile-backdrop.show{display:block;position:fixed;z-index:4;inset:0;background:#0005}.top{padding:0 12px}.messages{padding:24px 14px}.composer-wrap{padding:8px 12px 14px}.welcome h1{font-size:26px}.status{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+<div class="brand"><span>Mangal AI</span><small>Gemini</small></div>
+<button class="new" id="newChat">＋ Yeni sohbet</button>
+<div class="section">Sohbetler</div><div class="chats" id="chatList"></div>
+<div class="side-foot">Mangal AI · Google Gemini ile çalışır</div>
 </aside>
-<main>
- <header class="top"><strong id="pageTitle">Sohbet</strong><div class="row"><div class="state"><i class="dot" id="dot"></i><span id="status">Yerel model kapalı</span></div><button class="model-btn" id="agentMode" aria-pressed="false">Şizofren modu: Kapalı</button><button class="model-btn" id="loadModel">Gemini bağlantısı</button></div></header>
- <section class="view">
-  <div class="page active" id="page-chat">
-   <div class="hero" id="hero"><div class="eyebrow">Kişisel çalışma alanın</div><h1>Ne üzerinde çalışıyoruz?</h1><p class="sub">Gemini API ile desteklenen Mangal AI. Sohbet, yazılım geliştirme ve proje analizi Gemini üzerinden çalışır.</p><div class="notice" id="modelNotice">Gemini API sunucu bağlantısı kullanılır. API anahtarı sunucuda gizli tutulur.</div>
-    <div class="cards">
-     <button class="card" data-fill="2^6 * 8 / 16"><span class="ci">∑</span><b>Matematik çöz</b><span>İşlemler ve üsler</span></button>
-     <button class="card" data-goto="files"><span class="ci">▤</span><b>Dosya incele</b><span>Metin ve belge istatistikleri</span></button>
-     <button class="card" data-goto="image"><span class="ci">▧</span><b>Görsel stüdyosu</b><span>Üretim modülünün durumu</span></button>
-     <button class="card" data-goto="tools"><span class="ci">⌘</span><b>Araçları aç</b><span>Hesaplama, dönüştürme, JSON</span></button>
-     <button class="card" data-fill="Bana 9. sınıf biyoloji homeostaz konusunu açıkla."><span class="ci">✎</span><b>Ders çalış</b><span>Çalışma isteğini hazırla</span></button>
-     <button class="card" data-goto="memory"><span class="ci">◷</span><b>Hafızayı yönet</b><span>Bu tarayıcıdaki kayıtlar</span></button>
-    </div>
-   </div><div class="messages" id="messages"></div>
-  </div>
-  <div class="page" id="page-image"><div class="eyebrow">Yaratıcı stüdyo</div><h1>Görsel stüdyosu</h1><p class="sub">Görsel üretim alanı arayüzü hazır. Ancak gerçek görüntü oluşturmak için henüz bir görsel modeli kurulmuş değil.</p><div class="panel"><h2>Görsel motoru durumu</h2><p class="muted" id="imageState">Kontrol ediliyor…</p><div class="notice">Sana sahte görsel üretildi demeyeceğim. API ve Ollama olmadan gerçek görsel üretimi için model dosyalarını ve GPU hesaplama ortamını kendimiz kurmamız gerekiyor. Render'ın ücretsiz web servisi bu işi yapacak GPU'ya sahip değil.</div></div><div class="panel"><h2>Görsel fikri hazırlayıcı</h2><p class="muted">İstediğin görseli tarif et; istemini burada düzenleyip kopyalayabilirsin. Bu, henüz görsel üretmez.</p><textarea id="imagePrompt" class="field" rows="4" placeholder="Örn. uzayda keşif yapan bilim kurgu gemisi..."></textarea><div class="row" style="margin-top:12px"><button class="btn primary" id="copyImagePrompt">İstemi kopyala</button><span class="muted" id="copyState"></span></div></div></div>
-  <div class="page" id="page-files"><div class="eyebrow">Belge çalışma alanı</div><h1>Dosya analizi</h1><p class="sub">Metin dosyası yükle veya metni yapıştır. Şimdilik metin istatistiklerini çıkarabilir ve içeriği sohbet kutusuna aktarabilirsin.</p><div class="panel"><input id="fileInput" type="file" accept=".txt,.md,.csv,.json" class="field"><textarea id="fileText" class="field" rows="9" placeholder="İncelenecek metni buraya yapıştır…"></textarea><div class="row" style="margin-top:12px"><button class="btn primary" id="analyzeText">Metni analiz et</button><button class="btn" id="sendFileToChat">Sohbete aktar</button></div><div class="result hidden" id="fileResult"></div></div><div class="notice">Bu ilk sürüm PDF içeriğini veya görselleri henüz okuyamaz. Yalnızca metin tabanlı dosyalar desteklenir.</div></div>
-  <div class="page" id="page-tools"><div class="eyebrow">Yerel yardımcılar</div><h1>Araç kutusu</h1><div class="panel"><h2>Güvenli hesap makinesi</h2><p class="muted">Parantez, dört işlem, üs, kalan ve tam bölme.</p><input id="calcInput" class="field" placeholder="Örn. (2^6 * 8) / 16"><div class="row" style="margin-top:10px"><button class="btn primary" id="calcRun">Hesapla</button></div><div class="result hidden" id="calcResult"></div></div><div class="panel"><h2>Birim dönüştürücü</h2><p class="muted">Örnek: 7.5 km m · 250 g kg · 2 saat dakika</p><input id="unitInput" class="field" placeholder="Örn. 7.5 km m"><div class="row" style="margin-top:10px"><button class="btn primary" id="unitRun">Dönüştür</button></div><div class="result hidden" id="unitResult"></div></div><div class="panel"><h2>JSON biçimlendirici</h2><textarea id="jsonInput" class="field" rows="5" placeholder='{"ad":"Mangal","surum":2}'></textarea><div class="row" style="margin-top:10px"><button class="btn primary" id="jsonRun">Doğrula ve biçimlendir</button></div><div class="result hidden" id="jsonResult"></div></div></div>
-  <div class="page" id="page-memory"><div class="eyebrow">Bu tarayıcıya özel</div><h1>Hafıza</h1><p class="sub">Sohbet kayıtların bu cihazın tarayıcı hafızasında tutulur; sunucuya hesap olarak kaydedilmez.</p><div class="panel"><h2>Yerel kayıt</h2><p class="muted" id="memoryInfo">Kontrol ediliyor…</p><div class="row"><button class="btn" id="exportMemory">Sohbetleri dışa aktar</button><button class="btn" id="clearMemory">Tüm sohbetleri sil</button></div></div></div>
-  <div class="page" id="page-system"><div class="eyebrow">Şeffaf sistem raporu</div><h1>Sistem durumu</h1><div class="panel"><h2>Uygulama sunucusu</h2><p id="serverInfo" class="muted">Kontrol ediliyor…</p></div><div class="panel"><h2>Üretken dil modeli</h2><p class="muted">Sohbet ve yazılım geliştirme için Gemini API kullanılır. Yazılım merkezinde Gemini ayrı yönetici, geliştirici ve denetçi görevleri üstlenir.</p></div><div class="panel"><h2>Görsel üretim modeli</h2><p class="muted">Henüz kurulu değil. Gerçek üretim için model ağırlıkları, GPU ve ayrı bir üretim servisi gerekir.</p></div><div class="panel"><h2>Gizlilik</h2><p class="muted">Sohbet geçmişi bu tarayıcıda saklanır. Site şu anda herkese açık; özel bilgi veya parola yazma.</p></div></div>
-
-  <div class="page" id="page-dev"><div class="eyebrow">Gemini çoklu ajan geliştirme alanı</div><h1>Yazılım geliştirme merkezi</h1>
-   <p class="sub">Gemini proje yöneticisi, kod geliştiricisi ve denetçi olarak ayrı görevlerde çalışır. Web, oyun, Python ve genel yazılım projeleri oluşturabilirsin.</p>
-   <div class="panel"><h2>Güvenli erişim</h2><p class="muted">Yönetici erişim kodunu gir. Kod bu tarayıcıda saklanır; Gemini API anahtarın gösterilmez.</p>
-    <div class="row"><input id="devToken" class="field" type="password" placeholder="Geliştirme merkezi erişim kodu" style="flex:1;min-width:180px"><button class="btn primary" id="devVerify">Gemini bağlantısını test et</button></div><p id="devStatus" class="muted">Bağlantı henüz doğrulanmadı.</p>
-   </div>
-   <div class="panel"><h2>Yeni proje</h2><div class="row"><input id="devProjectName" class="field" placeholder="Proje adı" style="flex:1;min-width:160px"><select id="devProjectKind" class="field" style="width:auto"><option value="general">Genel yazılım</option><option value="web">Web sitesi / uygulama</option><option value="game">Oyun (2D / 3D)</option><option value="python">Python</option></select><button class="btn primary" id="devCreate">Proje oluştur</button></div><textarea id="devProjectDesc" class="field" rows="2" style="margin-top:10px" placeholder="Projenin kısa açıklaması (isteğe bağlı)"></textarea>
-   </div>
-   <div class="panel"><h2>Projelerim</h2><div class="row"><select id="devProjectSelect" class="field" style="flex:1;min-width:180px"><option value="">Henüz proje seçilmedi</option></select><button class="btn" id="devRefresh">Yenile</button></div><div id="devProjectInfo" class="muted" style="margin-top:10px">Önce erişim kodunu doğrula.</div></div>
-   <div class="panel"><h2>Gemini'ye görev ver</h2><p class="muted">Yönetici planlar, geliştirici dosyaları yazar, denetçi değişiklikleri inceler.</p><textarea id="devTask" class="field" rows="4" placeholder="Örn. Mobil uyumlu, menülü bir 2D platform oyunu oluştur."></textarea><div class="row" style="margin-top:10px"><button class="btn primary" id="devRun">Görevi başlat</button><span id="devTaskStatus" class="muted"></span></div><div id="devTaskResult" class="result hidden"></div>
-   </div>
-   <div class="panel"><h2>Proje dosyaları ve önizleme</h2><div class="row"><button class="btn" id="devExport">Projeyi ZIP olarak indir</button><span class="muted">Kaynak dosyalarının yedeği</span></div><div id="devFiles" class="muted">Bir proje seç.</div><pre id="devFileContent" class="result hidden" style="max-height:360px;overflow:auto"></pre><iframe id="devPreview" class="hidden" title="Proje önizlemesi" sandbox="allow-scripts" style="width:100%;height:420px;border:1px solid var(--line);border-radius:12px;background:white;margin-top:12px"></iframe></div>
-   <div class="notice">Güvenlik: Üretilen kod sunucuda otomatik çalıştırılmaz. HTML önizlemesi yalıtılmış bir çerçevede açılır. Projeler bu cihazın tarayıcı hafızasına da yedeklenir; aynı cihaz ve tarayıcıda yeniden açınca geri yüklenir. Tarayıcı verileri silinirse yedek kaybolabilir; ZIP yedeği indirmen önerilir. Otomatik GitHub/Render yayını henüz etkin değildir.</div>
-  </div>
- </section>
- <footer class="composer-wrap" id="composer"><div class="composer"><textarea id="prompt" placeholder="Mangal AI'ye mesaj yaz…" rows="2"></textarea><div class="compose-row"><span class="hint">Enter gönderir · Shift+Enter yeni satır</span><button class="send" id="send">Gönder ↑</button></div></div></footer>
-</main></div>
+<div class="mobile-backdrop" id="backdrop"></div>
+<main class="main">
+<header class="top"><button class="icon-btn" id="menu" aria-label="Menüyü aç">☰</button><strong>Mangal AI</strong><span class="status" id="status"><i class="dot"></i>Bağlantı kontrol ediliyor</span></header>
+<section class="messages" id="messages"><div class="thread" id="thread"></div></section>
+<div class="composer-wrap"><form class="composer" id="form"><textarea id="prompt" rows="1" placeholder="Mangal AI'ye mesaj yaz..." autocomplete="off"></textarea><div class="composer-bottom"><span class="hint">Enter gönderir · Shift+Enter yeni satır</span><button class="send" id="send" type="submit" aria-label="Gönder">↑</button></div></form><div class="disclaimer">Mangal AI, Google Gemini tarafından desteklenir.</div></div>
+</main>
+</div>
 <script>
-const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
-let sessions=[],activeId=null,localEngine=null,modelLoading=false,agentMode=false;
-try{sessions=JSON.parse(localStorage.getItem("mangal_sessions")||"[]")}catch{sessions=[]}
-function persist(){localStorage.setItem("mangal_sessions",JSON.stringify(sessions.slice(0,40)))}
-function active(){return sessions.find(s=>s.id===activeId)}
-function newSession(){const s={id:String(Date.now()),title:"Yeni sohbet",messages:[]};sessions.unshift(s);activeId=s.id;persist();render();renderRecent()}
-function renderRecent(){const box=$("#recent");box.innerHTML="";sessions.slice(0,12).forEach(s=>{const b=document.createElement("button");b.textContent=s.title;b.onclick=()=>{activeId=s.id;render();renderRecent()};if(s.id===activeId)b.style.background="var(--panel2)";box.append(b)})}
-function addMessage(role,content){let s=active();if(!s){newSession();s=active()}s.messages.push({role,content});if(s.title==="Yeni sohbet"&&role==="user")s.title=content.slice(0,26);persist();render();renderRecent()}
-function render(){const s=active();const box=$("#messages");box.innerHTML="";const msgs=s?.messages||[];$("#hero").classList.toggle("hidden",msgs.length>0);msgs.forEach(m=>{const el=document.createElement("div");el.className="msg "+(m.role==="user"?"user":"ai");const av=document.createElement("div");av.className="avatar";av.textContent=m.role==="user"?"S":"M";const body=document.createElement("div");const who=document.createElement("div");who.className="who";who.textContent=m.role==="user"?"Sen":"Mangal Core";const b=document.createElement("div");b.className="bubble";b.textContent=m.content;body.append(who,b);el.append(av,body);box.append(el)})}
-function showPage(name){$$(".page").forEach(p=>p.classList.remove("active"));$("#page-"+name).classList.add("active");$$("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("#pageTitle").textContent=({chat:"Sohbet",image:"Görsel stüdyosu",files:"Dosya analizi",tools:"Araç kutusu",memory:"Hafıza",dev:"Yazılım geliştirme merkezi",system:"Sistem durumu"})[name];$("#composer").classList.toggle("hidden",name!=="chat")}
-async function send(){const input=$("#prompt"),message=input.value.trim();if(!message)return;input.value="";addMessage("user",message);$("#send").disabled=true;try{if(localEngine){const history=(active()?.messages||[]).slice(-13).map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.content}));const response=await localEngine.chat.completions.create({messages:[{role:"system",content:"Sen Mangal AI'sin. Türkçe konuş. Soruları dikkatle anla, bilmediğini uydurma, adım adım açıkla ve kullanıcıya yardımcı ol. Kısa sohbetlerde doğal cevap ver."},...history],temperature:0.7,max_tokens:700});addMessage("assistant",response.choices?.[0]?.message?.content||"Model boş cevap verdi.")}else{const history=(active()?.messages||[]).slice(0,-1).slice(-12).map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.content}));const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({message,history,agent_mode:agentMode})});const d=await r.json().catch(()=>({detail:"Sunucu yanıtı okunamadı."}));if(!r.ok)throw new Error(d.detail||("Sunucu "+r.status+" hatası"));addMessage("assistant",(agentMode?"[Yönetici + Uzman + Denetçi]\n":"")+ (d.answer||"Sunucudan boş cevap geldi."))}}catch(e){addMessage("assistant","Mesaj gönderilemedi: "+e.message)}finally{$("#send").disabled=false}}
-async function loadLocalModel(){
- $("#status").textContent="Gemini bağlantısı test ediliyor…";$("#dot").classList.remove("ok");$("#loadModel").textContent="Kontrol ediliyor…";
- try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({message:"Sadece şu metni aynen döndür: MANGAL_GEMINI_OK"})});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();if(d.source!=="gemini"||typeof d.answer!=="string"||!d.answer.includes("MANGAL_GEMINI_OK"))throw new Error("Sunucu Gemini yanıtını doğrulayamadı.");$("#status").textContent="Gemini API doğrulandı";$("#dot").classList.add("ok");$("#loadModel").textContent="Gemini hazır";$("#modelNotice").textContent="Canlı test başarılı: sohbet yanıtı Gemini API üzerinden geliyor.";}catch(e){$("#status").textContent="Gemini doğrulanamadı";$("#dot").classList.remove("ok");$("#loadModel").textContent="Tekrar dene";$("#modelNotice").textContent="Gemini bağlantısı doğrulanamadı: "+e.message}
+const $=id=>document.getElementById(id);
+let chats=[],activeId=null,busy=false;
+try{chats=JSON.parse(localStorage.getItem("mangal_chats")||"[]")}catch{chats=[]}
+function save(){localStorage.setItem("mangal_chats",JSON.stringify(chats))}
+function active(){return chats.find(x=>x.id===activeId)}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+ const t=$("thread"),chat=active();t.innerHTML="";
+ if(!chat||!chat.messages.length){t.innerHTML='<div class="welcome"><h1>Nasıl yardımcı olabilirim?</h1><p>Bir soru sor veya aklındaki fikri anlat.</p></div>'}
+ else for(const m of chat.messages){const el=document.createElement("div");el.className="message "+m.role;el.innerHTML='<div class="avatar">'+(m.role==="user"?"S":"M")+'</div><div class="body">'+escapeHtml(m.content)+'</div>';t.appendChild(el)}
+ $("messages").scrollTop=$("messages").scrollHeight;
+ $("chatList").innerHTML="";
+ [...chats].reverse().forEach(c=>{const b=document.createElement("button");b.className="chat-item"+(c.id===activeId?" active":"");b.textContent=c.title;b.onclick=()=>{activeId=c.id;render();closeMenu()};$("chatList").appendChild(b)});
 }
-$("#loadModel").onclick=loadLocalModel;
-$("#agentMode").onclick=()=>{agentMode=!agentMode;$("#agentMode").textContent="Şizofren modu: "+(agentMode?"Açık":"Kapalı");$("#agentMode").setAttribute("aria-pressed",String(agentMode));$("#agentMode").style.borderColor=agentMode?"var(--accent)":"var(--line)";};
-
-$("#send").onclick=send;$("#prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
-$("#newChat").onclick=newSession;$$("[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));$$("[data-goto]").forEach(b=>b.onclick=()=>showPage(b.dataset.goto));$$("[data-fill]").forEach(b=>b.onclick=()=>{$("#prompt").value=b.dataset.fill;$("#prompt").focus()});
-$("#fileInput").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("#fileText").value=await f.text()};
-$("#analyzeText").onclick=async()=>{const text=$("#fileText").value;if(!text.trim())return;const r=await fetch("/api/text/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});const d=await r.json();$("#fileResult").classList.remove("hidden");$("#fileResult").textContent="Karakter: "+d.characters+"\nBoşluksuz karakter: "+d.characters_without_spaces+"\nKelime: "+d.words+"\nCümle: "+d.sentences+"\nParagraf: "+d.paragraphs+"\nTahmini okuma: "+d.reading_minutes+" dakika"};
-$("#sendFileToChat").onclick=()=>{showPage("chat");$("#prompt").value="Aşağıdaki metni incelememe yardım et:\n\n"+$("#fileText").value.slice(0,10000);$("#prompt").focus()};
-$("#calcRun").onclick=async()=>{const r=await fetch("/api/calculate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:$("#calcInput").value})});const d=await r.json();$("#calcResult").classList.remove("hidden");$("#calcResult").textContent=r.ok?"Sonuç: "+d.result:"Hata: "+d.detail};
-$("#unitRun").onclick=async()=>{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:$("#unitInput").value})});const d=await r.json();$("#unitResult").classList.remove("hidden");$("#unitResult").textContent=d.answer};
-$("#jsonRun").onclick=async()=>{const r=await fetch("/api/json/format",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:$("#jsonInput").value})});const d=await r.json();$("#jsonResult").classList.remove("hidden");$("#jsonResult").textContent=d.valid?d.formatted:d.error};
-$("#copyImagePrompt").onclick=async()=>{await navigator.clipboard.writeText($("#imagePrompt").value);$("#copyState").textContent="Kopyalandı"};
-$("#exportMemory").onclick=()=>{const blob=new Blob([JSON.stringify(sessions,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mangal-ai-sohbetleri.json";a.click();URL.revokeObjectURL(a.href)};
-$("#clearMemory").onclick=()=>{if(confirm("Bu tarayıcıdaki tüm sohbetleri silmek istiyor musun?")){sessions=[];activeId=null;localStorage.removeItem("mangal_sessions");renderRecent();render();$("#memoryInfo").textContent="Kayıt yok."}};
-async function init(){if(!sessions.length)newSession();else{activeId=sessions[0].id;render();renderRecent()}try{const d=await fetch("/api/health").then(r=>r.json());$("#serverInfo").textContent="Çalışıyor · "+d.version+" · "+d.core;$("#status").textContent="Gemini bağlantısı kontrol ediliyor…";$("#dot").classList.remove("ok");$("#memoryInfo").textContent=sessions.length+" sohbet · "+sessions.reduce((n,s)=>n+s.messages.length,0)+" mesaj bu tarayıcıda kayıtlı";const im=await fetch("/api/image/status").then(r=>r.json());$("#imageState").textContent=im.message}catch{$("#status").textContent="Sunucu bağlantısı yok"}}
-
-const devTokenInput=$("#devToken"),devStatus=$("#devStatus");
-devTokenInput.value=localStorage.getItem("mangal_dev_token")||"";
-function devAuth(){return {"Authorization":"Bearer "+devTokenInput.value.trim(),"Content-Type":"application/json"}}
-async function devRequest(path,opts={}){const r=await fetch("/api/dev"+path,{...opts,headers:{...devAuth(),...(opts.headers||{})}});const d=await r.json().catch(()=>({detail:"Sunucu yanıtı okunamadı"}));if(!r.ok)throw new Error(d.detail||("HTTP "+r.status));return d}
-$("#devVerify").onclick=async()=>{try{const d=await devRequest("/verify");localStorage.setItem("mangal_dev_token",devTokenInput.value.trim());devStatus.textContent="Bağlantı başarılı · "+d.model+" · "+d.response;devStatus.style.color="var(--green)";await devLoadProjects()}catch(e){devStatus.textContent="Bağlantı başarısız: "+e.message;devStatus.style.color="var(--red)"}};
-function devLocalBackups(){try{return JSON.parse(localStorage.getItem("mangal_dev_projects")||"[]")}catch{return []}}
-function devSetLocalBackups(items){localStorage.setItem("mangal_dev_projects",JSON.stringify(items))}
-let devProjectCache=[];
-async function devSaveLocalProject(id){const p=devProjectCache.find(x=>x.id===id);if(!p)return;const listed=await devRequest("/projects/"+id+"/files");const files={};for(const f of listed){if(f.bytes>180000)continue;const d=await devRequest("/projects/"+id+"/files/"+f.path.split("/").map(encodeURIComponent).join("/"));files[f.path]=d.content}const backups=devLocalBackups().filter(x=>x.name!==p.name||x.kind!==p.kind);backups.push({name:p.name,description:p.description||"",kind:p.kind||"general",files});try{devSetLocalBackups(backups);$("#devProjectInfo").textContent="Proje bu cihazda yedeklendi."}catch(e){$("#devProjectInfo").textContent="Tarayıcı alanı yetersiz; ZIP yedeği indir."}}
-async function devLoadProjects(){let ps=await devRequest("/projects");const known=new Set(ps.map(p=>p.name+"|"+p.kind));for(const backup of devLocalBackups()){if(!known.has(backup.name+"|"+backup.kind)){try{const restored=await devRequest("/projects/restore",{method:"POST",body:JSON.stringify(backup)});ps.push(restored);known.add(backup.name+"|"+backup.kind)}catch(e){console.warn("Yedek geri yüklenemedi",e.message)}}}devProjectCache=ps;const sel=$("#devProjectSelect"),old=sel.value;sel.innerHTML='<option value="">Proje seç</option>';ps.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name+" ("+p.kind+")";sel.append(o)});if(ps.some(p=>p.id===old))sel.value=old;$("#devProjectInfo").textContent=ps.length+" proje · cihaz yedeği açık";if(sel.value)await devLoadFiles()}
-$("#devCreate").onclick=async()=>{try{const name=$("#devProjectName").value.trim();if(!name)throw new Error("Proje adını yaz.");const p=await devRequest("/projects",{method:"POST",body:JSON.stringify({name,kind:$("#devProjectKind").value,description:$("#devProjectDesc").value})});devProjectCache.push(p);$("#devProjectName").value="";await devLoadProjects();$("#devProjectSelect").value=p.id;$("#devProjectInfo").textContent="Oluşturuldu: "+p.name;await devLoadFiles();await devSaveLocalProject(p.id)}catch(e){$("#devProjectInfo").textContent=e.message}};
-$("#devRefresh").onclick=()=>devLoadProjects().catch(e=>{$("#devProjectInfo").textContent=e.message});
-$("#devExport").onclick=async()=>{try{const id=$("#devProjectSelect").value;if(!id)throw new Error("Önce proje seç.");const r=await fetch("/api/dev/projects/"+id+"/export",{headers:devAuth()});if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.detail||"ZIP oluşturulamadı.")}const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mangal-proje.zip";a.click();URL.revokeObjectURL(url)}catch(e){$("#devProjectInfo").textContent=e.message}};
-$("#devProjectSelect").onchange=()=>devLoadFiles().catch(e=>{$("#devFiles").textContent=e.message});
-async function devLoadFiles(){const id=$("#devProjectSelect").value;if(!id)return;const files=await devRequest("/projects/"+id+"/files");const box=$("#devFiles");box.innerHTML="";if(!files.length){box.textContent="Henüz dosya yok. Yukarıdan görev ver.";return}files.forEach(f=>{const b=document.createElement("button");b.className="btn";b.style.margin="4px";b.textContent=f.path+" · "+f.bytes+" B";b.onclick=()=>devOpenFile(f.path);box.append(b)})}
-async function devOpenFile(path){const id=$("#devProjectSelect").value;const d=await devRequest("/projects/"+id+"/files/"+path.split("/").map(encodeURIComponent).join("/"));$("#devFileContent").classList.remove("hidden");$("#devFileContent").textContent=d.content;const preview=$("#devPreview");if(path.toLowerCase()==="index.html"||path.toLowerCase().endsWith(".html")){preview.classList.remove("hidden");preview.srcdoc=d.content}else{preview.classList.add("hidden")}}
-$("#devRun").onclick=async()=>{try{const id=$("#devProjectSelect").value,task=$("#devTask").value.trim();if(!id)throw new Error("Önce proje oluşturup seç.");if(!task)throw new Error("Görevini yaz.");$("#devRun").disabled=true;$("#devTaskStatus").textContent="Gemini planlıyor, kodluyor ve denetliyor…";const d=await devRequest("/projects/"+id+"/tasks",{method:"POST",body:JSON.stringify({instruction:task})});$("#devTaskResult").classList.remove("hidden");$("#devTaskResult").textContent="Görev: "+d.status+"\n\nPlan:\n"+JSON.stringify(d.plan,null,2)+"\n\nDeğişen dosyalar:\n"+d.changed_files.join("\n")+"\n\nDenetim:\n"+JSON.stringify(d.review,null,2);$("#devTaskStatus").textContent=(d.status==="reviewed"?"Denetim onayladı":"Dikkat gerekiyor")+" · "+d.changed_files.length+" dosya";await devLoadFiles();await devSaveLocalProject(id)}catch(e){$("#devTaskStatus").textContent="Hata: "+e.message}finally{$("#devRun").disabled=false}};
-if(devTokenInput.value){devStatus.textContent="Erişim kodu kayıtlı. Bağlantıyı test et."}
-
-init();
-loadLocalModel();
-</script></body></html>
+function fresh(){const c={id:crypto.randomUUID(),title:"Yeni sohbet",messages:[]};chats.push(c);activeId=c.id;save();render();$("prompt").focus();closeMenu()}
+function closeMenu(){$("sidebar").classList.remove("open");$("backdrop").classList.remove("show")}
+$("newChat").onclick=fresh;$("menu").onclick=()=>{$("sidebar").classList.toggle("open");$("backdrop").classList.toggle("show")};$("backdrop").onclick=closeMenu;
+$("prompt").addEventListener("input",()=>{const e=$("prompt");e.style.height="auto";e.style.height=Math.min(e.scrollHeight,180)+"px"});
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("form").requestSubmit()}});
+$("form").addEventListener("submit",async e=>{
+ e.preventDefault();if(busy)return;const text=$("prompt").value.trim();if(!text)return;
+ if(!active())fresh();const chat=active();const history=chat.messages.slice(-20).map(m=>({role:m.role,content:m.content}));
+ chat.messages.push({role:"user",content:text});if(chat.messages.length===1)chat.title=text.slice(0,38);$("prompt").value="";$("prompt").style.height="auto";busy=true;$("send").disabled=true;render();
+ const pending=document.createElement("div");pending.className="message assistant";pending.id="pending";pending.innerHTML='<div class="avatar">M</div><div class="body">Yanıt hazırlanıyor…</div>';$("thread").appendChild(pending);$("messages").scrollTop=$("messages").scrollHeight;
+ try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history})});const d=await r.json().catch(()=>({detail:"Sunucudan okunamayan yanıt geldi."}));if(!r.ok)throw new Error(d.detail||("Sunucu hatası "+r.status));chat.messages.push({role:"assistant",content:d.answer});$("status").innerHTML='<i class="dot ok"></i>Gemini bağlı'}
+ catch(err){chat.messages.push({role:"assistant",content:"Mesaj gönderilemedi: "+err.message});$("status").innerHTML='<i class="dot"></i>Bağlantı hatası'}
+ finally{busy=false;$("send").disabled=false;save();render();$("prompt").focus()}
+});
+async function check(){try{const r=await fetch("/api/health");const d=await r.json();$("status").innerHTML=d.api_key_configured?'<i class="dot"></i>Gemini API anahtarı ayarlı':'<i class="dot"></i>Gemini API anahtarı eksik'}catch{$("status").innerHTML='<i class="dot"></i>Sunucuya ulaşılamıyor'}}
+if(!chats.length)fresh();else{activeId=chats[chats.length-1].id;render()}check();
+</script>
+</body></html>
