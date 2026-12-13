@@ -1,18 +1,75 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101b16"><title>Halay Meydanı | Canlı Yayın</title>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101b16">
+<title>Halay Meydanı | 3D Canlı Yayın</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101b16;color:#f7f1df;font-family:system-ui,Arial}main{max-width:760px;margin:auto;padding:18px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:950;font-size:22px;letter-spacing:1px}.live{font-size:12px;color:#ffb2a7;background:#45221f;padding:8px 12px;border-radius:30px}.stage{margin-top:18px;border:1px solid #5c704f;border-radius:22px;overflow:hidden;background:#253a2a;min-height:340px;position:relative}.stage canvas{width:100%;height:340px;display:block}.stageTitle{position:absolute;top:16px;left:16px;font-weight:900;text-shadow:0 2px 5px #000}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.stat{background:#1b2b21;border:1px solid #354b39;padding:12px;border-radius:14px}.stat small{display:block;color:#b8c4b2;font-size:11px}.stat b{font-size:21px}.bar{margin-top:14px;padding:15px;background:#1b2b21;border:1px solid #354b39;border-radius:16px}.bar p{margin:5px 0;color:#c6d0c0;font-size:13px}.admin{margin-top:14px;border:1px solid #7d704b;background:#20291f;border-radius:16px;padding:14px}.admin summary{font-weight:900;cursor:pointer}.fields{display:grid;gap:9px;margin-top:13px}input{width:100%;padding:13px;border-radius:10px;border:1px solid #61715b;background:#0e1812;color:white;font-size:15px}.buttons{display:flex;gap:9px;flex-wrap:wrap}button{border:0;border-radius:10px;padding:13px 16px;font-weight:900;font-size:14px;cursor:pointer}.start{background:#f0ca72;color:#342613;flex:1}.stop{background:#64312b;color:white;flex:1}.hint{font-size:12px;color:#d9c98e;line-height:1.5}.status{font-size:13px;color:#c8d9bd;min-height:20px}.keyline{display:flex;gap:8px}.keyline input{min-width:0;flex:1}.keyline button{background:#354b39;color:white}@media(max-width:430px){main{padding:12px}.brand{font-size:18px}.stage,.stage canvas{min-height:300px;height:300px}.stat{padding:9px}.stat b{font-size:18px}}
-</style></head><body><main><header class="head"><div class="brand">🕺 HALAY MEYDANI</div><div class="live" id="live">● YAYIN KAPALI</div></header>
-<section class="stage"><canvas id="scene"></canvas><div class="stageTitle">CANLI HALAY SAHNESİ</div></section>
+*{box-sizing:border-box}body{margin:0;background:#101b16;color:#f7f1df;font-family:system-ui,Arial}main{max-width:900px;margin:auto;padding:16px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:950;font-size:22px;letter-spacing:1px}.live{font-size:12px;color:#ffb2a7;background:#45221f;padding:8px 12px;border-radius:30px}.stage{margin-top:16px;border:1px solid #5c704f;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#385c3b,#101b16 75%);height:430px;position:relative;box-shadow:0 14px 40px #0008}.stage canvas{width:100%;height:100%;display:block;touch-action:pan-y}.stageTitle{position:absolute;top:14px;left:15px;font-weight:900;text-shadow:0 2px 7px #000;pointer-events:none}.stageTag{position:absolute;right:14px;top:13px;background:#101b16b8;border:1px solid #ffffff30;padding:7px 10px;border-radius:20px;font-size:11px;color:#e8d69d;pointer-events:none}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.stat{background:#1b2b21;border:1px solid #354b39;padding:12px;border-radius:14px}.stat small{display:block;color:#b8c4b2;font-size:11px}.stat b{font-size:21px}.bar{margin-top:14px;padding:15px;background:#1b2b21;border:1px solid #354b39;border-radius:16px}.bar p{margin:5px 0;color:#c6d0c0;font-size:13px}.admin{margin-top:14px;border:1px solid #7d704b;background:#20291f;border-radius:16px;padding:14px}.admin summary{font-weight:900;cursor:pointer}.fields{display:grid;gap:9px;margin-top:13px}input{width:100%;padding:13px;border-radius:10px;border:1px solid #61715b;background:#0e1812;color:white;font-size:15px}.buttons{display:flex;gap:9px;flex-wrap:wrap}button{border:0;border-radius:10px;padding:13px 16px;font-weight:900;font-size:14px;cursor:pointer}.start{background:#f0ca72;color:#342613;flex:1}.stop{background:#64312b;color:white;flex:1}.hint{font-size:12px;color:#d9c98e;line-height:1.5}.status{font-size:13px;color:#c8d9bd;min-height:20px}.keyline{display:flex;gap:8px}.keyline input{min-width:0;flex:1}.keyline button{background:#354b39;color:white}@media(max-width:520px){main{padding:11px}.brand{font-size:18px}.stage{height:330px}.stat{padding:9px}.stat b{font-size:18px}.live{font-size:10px;padding:7px 9px}}
+</style>
+</head>
+<body>
+<main>
+<header class="head"><div class="brand">🕺 HALAY MEYDANI</div><div class="live" id="live">● YAYIN KAPALI</div></header>
+<section class="stage"><canvas id="scene"></canvas><div class="stageTitle">3D HALAY SAHNESİ</div><div class="stageTag">● 3 BOYUTLU GÖRÜNÜM</div></section>
 <section class="stats"><div class="stat"><small>Halaydakiler</small><b id="players">0/15</b></div><div class="stat"><small>Beğeni ödülü</small><b>5 DK ❤️</b></div><div class="stat"><small>Toplam katılım</small><b id="total">0</b></div></section>
 <section class="bar"><b>💬 YouTube Sohbet Komutları</b><p><b>!katıl</b> — Halaya katıl</p><p><b>!begendim</b> — Katılımcı süresine 5 dakika ekle</p></section>
-<details class="admin" open><summary>⚙️ YAYIN KONTROLÜ</summary><div class="fields"><input id="pin" type="password" placeholder="Yönetici PIN'i"><div class="keyline"><input id="key" type="password" placeholder="YouTube Stream Key"><button id="show" type="button">Göster</button></div><div class="buttons"><button class="start" id="start">▶ A — YAYINI BAŞLAT</button><button class="stop" id="stop">■ YAYINI DURDUR</button></div><div class="status" id="status">Yayın açmak için PIN ve Stream Key gir.</div><div class="hint">A tuşu: Yayını başlatır. Durdurmak için düğmeye bas. Yayına örnek test görüntüsü gönderilir; oyun ekranını YouTube'a aktarma henüz bu sürümde bağlı değildir.</div></div></details>
-</main><script>
-const $=id=>document.getElementById(id);const canvas=$("scene"),ctx=canvas.getContext("2d");
-function draw(){let w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,1.5);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#6d9a59");g.addColorStop(1,"#263e2a");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.fillStyle="#b6a17b";ctx.beginPath();ctx.ellipse(w/2,h*.78,w*.55,h*.38,0,0,Math.PI*2);ctx.fill();for(let i=0;i<8;i++){let x=w*.15+i*w*.1,y=h*.58+Math.sin(Date.now()/400+i)*5;ctx.fillStyle=["#bd5747","#4386b4","#d9a843","#8d63a7"][i%4];ctx.beginPath();ctx.arc(x,y-34,11,0,7);ctx.fill();ctx.fillRect(x-9,y-23,18,31);ctx.strokeStyle="#1c2630";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-4,y+8);ctx.lineTo(x-8,y+25);ctx.moveTo(x+4,y+8);ctx.lineTo(x+8,y+25);ctx.stroke()}requestAnimationFrame(draw)}draw();
-async function act(which){const pin=$("pin").value,key=$("key").value; $("status").textContent="İşlem yapılıyor…";try{let url=which==="start"?"/api/start":"/api/stop";let body=which==="start"?{pin,stream_key:key}:null;let res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):JSON.stringify({pin})});let data=await res.json();$("status").textContent=data.message||data.detail||"İşlem tamamlandı";if(res.ok&&which==="start")$("key").value="";await refresh()}catch(e){$("status").textContent="Sunucuya bağlanılamadı."}}
+<details class="admin" open><summary>⚙️ YAYIN KONTROLÜ</summary><div class="fields"><input id="pin" type="password" placeholder="Yönetici PIN'i"><div class="keyline"><input id="key" type="password" placeholder="YouTube Stream Key"><button id="show" type="button">Göster</button></div><div class="buttons"><button class="start" id="start">▶ A — YAYINI BAŞLAT</button><button class="stop" id="stop">■ YAYINI DURDUR</button></div><div class="status" id="status">Yayın açmak için PIN ve Stream Key gir.</div><div class="hint">A tuşu: Yayını başlatır. Sahne şu anda 3D animasyonlu demo karakterleri gösterir; YouTube sohbetinden gerçek oyuncu ekleme ve oyun ekranını yayına aktarma henüz bağlı değildir.</div></div></details>
+</main>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+const canvas=document.getElementById("scene");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0x17271b,12,27);
+const camera=new THREE.PerspectiveCamera(42,1,.1,60);
+camera.position.set(0,5.4,12.5);
+camera.lookAt(0,1.1,0);
+scene.add(new THREE.HemisphereLight(0xd9edff,0x354326,2));
+const keyLight=new THREE.DirectionalLight(0xffe1ae,3.2);keyLight.position.set(-4,8,6);keyLight.castShadow=true;scene.add(keyLight);
+const rim=new THREE.PointLight(0x79c8ff,22,18);rim.position.set(5,4,-3);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(12,64),new THREE.MeshStandardMaterial({color:0x243c2b,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
+const disk=new THREE.Mesh(new THREE.CylinderGeometry(5.9,6.2,.28,64),new THREE.MeshStandardMaterial({color:0x98754b,roughness:.75,metalness:.12}));disk.position.y=.02;disk.receiveShadow=true;disk.castShadow=true;scene.add(disk);
+const top=new THREE.Mesh(new THREE.CylinderGeometry(5.8,5.9,.08,64),new THREE.MeshStandardMaterial({color:0xc4a16b,roughness:.85}));top.position.y=.19;top.receiveShadow=true;scene.add(top);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(5.45,.055,10,90),new THREE.MeshStandardMaterial({color:0xf1cf7a,metalness:.45,roughness:.35}));ring.rotation.x=Math.PI/2;ring.position.y=.245;scene.add(ring);
+const mats=[0xc65343,0x4386b4,0xd6a63e,0x8962a5,0x4c9b75,0xd16c91,0x6884c5,0xb77a45].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.72}));
+const skin=new THREE.MeshStandardMaterial({color:0xd6a477,roughness:.8});
+const dark=new THREE.MeshStandardMaterial({color:0x25302a,roughness:.9});
+const dancers=[];
+function limb(parent,material,length,radius){const m=new THREE.Mesh(new THREE.CylinderGeometry(radius*.78,radius,length,10),material);m.position.y=-length/2;m.castShadow=true;parent.add(m);return m}
+function makeDancer(i){
+ const root=new THREE.Group();root.position.set((i-3.5)*1.27,.25,Math.abs(i-3.5)*.12);scene.add(root);
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.25,.34,.83,12),mats[i%mats.length]);body.position.y=1.12;body.castShadow=true;root.add(body);
+ const belt=new THREE.Mesh(new THREE.CylinderGeometry(.345,.345,.11,12),new THREE.MeshStandardMaterial({color:0xe8c77b,metalness:.3}));belt.position.y=.92;root.add(belt);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),skin);head.position.y=1.78;head.scale.set(1,1.08,.95);head.castShadow=true;root.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.245,14,8,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.set(0,1.88,0);root.add(hair);
+ const arms=[];
+ for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.28,1.47,0);root.add(pivot);limb(pivot,mats[i%mats.length],.72,.105);const hand=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),skin);hand.position.set(0,-.73,0);pivot.add(hand);arms.push({pivot,side})}
+ const legs=[];
+ for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.15,.72,0);root.add(pivot);limb(pivot,dark,.62,.115);legs.push({pivot,side})}
+ const scarf=new THREE.Mesh(new THREE.BoxGeometry(.16,.09,.58),new THREE.MeshStandardMaterial({color:0xe6cf9b}));scarf.position.set(0,1.48,.12);root.add(scarf);
+ dancers.push({root,arms,legs,phase:i*.65});
+}
+for(let i=0;i<8;i++)makeDancer(i);
+for(let i=0;i<18;i++){const a=i/18*Math.PI*2;const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,1.35,8),new THREE.MeshStandardMaterial({color:0x705536}));post.position.set(Math.cos(a)*7,.55,Math.sin(a)*7);scene.add(post);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshStandardMaterial({color:0xffd887,emissive:0xff9b35,emissiveIntensity:1.6}));lamp.position.set(Math.cos(a)*7,1.28,Math.sin(a)*7);scene.add(lamp)}
+const clock=new THREE.Clock();
+function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||330;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(canvas);resize();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();dancers.forEach(d=>{const s=t*3+d.phase;d.root.position.y=.25+Math.abs(Math.sin(s))*0.13;d.root.rotation.y=Math.sin(s*.5)*.08;d.arms.forEach(a=>{a.pivot.rotation.z=a.side*(.65+Math.sin(s)*.22);a.pivot.rotation.x=Math.sin(s+1)*.18});d.legs.forEach(l=>{l.pivot.rotation.x=Math.sin(s+l.side)*.42})});disk.rotation.y=Math.sin(t*.15)*.025;renderer.render(scene,camera)}
+animate();
+</script>
+<script>
+const $=id=>document.getElementById(id);
+async function act(which){const pin=$("pin").value,key=$("key").value;$("status").textContent="İşlem yapılıyor…";try{const body=which==="start"?{pin,stream_key:key}:{pin};const res=await fetch(which==="start"?"/api/start":"/api/stop",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await res.json();$("status").textContent=data.message||data.detail||"İşlem tamamlandı";if(res.ok&&which==="start")$("key").value="";await refresh()}catch(e){$("status").textContent="Sunucuya bağlanılamadı."}}
 $("start").onclick=()=>act("start");$("stop").onclick=()=>act("stop");$("show").onclick=()=>{$("key").type=$("key").type==="password"?"text":"password";$("show").textContent=$("key").type==="text"?"Gizle":"Göster"};
 document.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="a"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)&&!e.repeat){e.preventDefault();act("start")}});
-async function refresh(){try{let r=await fetch("/api/status");let s=await r.json();$("live").textContent=s.streaming?"● YAYIN GÖNDERİLİYOR":"● YAYIN KAPALI";$("live").style.color=s.streaming?"#a9edaa":"#ffb2a7";if(!s.ffmpeg)$("status").textContent="Sunucuda FFmpeg kurulu değil; dağıtım ayarları kontrol edilmeli."}catch{}}
+async function refresh(){try{const r=await fetch("/api/status");const s=await r.json();$("live").textContent=s.streaming?"● YAYIN GÖNDERİLİYOR":"● YAYIN KAPALI";$("live").style.color=s.streaming?"#a9edaa":"#ffb2a7";if(!s.ffmpeg)$("status").textContent="Sunucuda FFmpeg kurulu değil; dağıtım ayarları kontrol edilmeli."}catch{}}
 refresh();setInterval(refresh,5000);
-</script></body></html>
+</script>
+</body>
+</html>
