@@ -31,7 +31,7 @@ class TextRequest(BaseModel):
 @app.get("/")
 @app.head("/")
 async def home():
-    return FileResponse(ROOT / "static" / "index.html")
+    return FileResponse(ROOT / "static" / "index.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"})
 
 
 @app.get("/api/health")
@@ -40,7 +40,8 @@ async def health():
         "ok": True,
         "app": "Mangal AI",
         "version": app.version,
-        "core": "Mangal Core 0.2",
+        "core": "Mangal Core 0.4",
+        "gemini_configured": bool(__import__("os").getenv("GEMINI_API_KEY")),
         "capabilities": ["safe_calculator", "unit_converter", "text_analysis", "json_formatter", "study_helper"],
         "language_model": "Gemini API",
         "image_model": "not_installed",
@@ -172,7 +173,7 @@ async def chat(body: ChatRequest):
         + "\nKullanıcı: " + body.message
     )
     answer = await gemini_call(prompt)
-    return {"answer": answer, "model": "Gemini API"}
+    return {"answer": answer, "model": "Gemini API", "source": "gemini"}
 
 
 @app.post("/api/text/analyze")
