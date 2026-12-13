@@ -35,13 +35,13 @@ function init(){
  if(!window.THREE){$("event").textContent="3D görüntü yüklenemedi. Sayfayı yenileyin.";return}
  scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc3dc);scene.fog=new THREE.Fog(0x9bc3dc,35,65);
  camera=new THREE.PerspectiveCamera(43,1,.1,120);camera.position.set(0,19,25);camera.lookAt(0,0,0);
- renderer=new THREE.WebGLRenderer({canvas:$("world"),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;
+ renderer=new THREE.WebGLRenderer({canvas:$("world"),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=false;
  scene.add(new THREE.HemisphereLight(0xf2f8ff,0x58613b,2));
  let sun=new THREE.DirectionalLight(0xffedc8,2);sun.position.set(-8,18,12);sun.castShadow=true;scene.add(sun);
  let ground=new THREE.Mesh(new THREE.PlaneGeometry(38,34),new THREE.MeshStandardMaterial({color:0x789c55}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
  // Taş döşeli köy meydanı
  let plaza=new THREE.Mesh(new THREE.PlaneGeometry(29,17),new THREE.MeshStandardMaterial({color:0xb6a17b}));plaza.rotation.x=-Math.PI/2;plaza.position.set(0,-.09,0);scene.add(plaza);
- for(let x=-13;x<=13;x+=1.5)for(let z=-7;z<=7;z+=1.5){let tile=new THREE.Mesh(new THREE.BoxGeometry(1.42,.045,1.42),new THREE.MeshStandardMaterial({color:((Math.round(x+z))%2?0xc3ae87:0xb29a70)}));tile.position.set(x,-.04,z);scene.add(tile)}
+ for(let x=-12;x<=12;x+=4)for(let z=-6;z<=6;z+=4){let tile=new THREE.Mesh(new THREE.PlaneGeometry(3.9,3.9),new THREE.MeshStandardMaterial({color:((Math.round(x+z))%2?0xc3ae87:0xb29a70)}));tile.rotation.x=-Math.PI/2;tile.position.set(x,-.035,z);scene.add(tile)}
  // Ağaçlar ve renkli bayraklar
  for(let [x,z] of [[-15,-11],[15,-11],[-15,11],[15,11]]){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,3,8),new THREE.MeshStandardMaterial({color:0x79502e}));trunk.position.set(x,1.4,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.1,1),new THREE.MeshStandardMaterial({color:0x3e783d}));crown.position.set(x,3.8,z);scene.add(crown)}
  for(let i=0;i<9;i++){let pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,4,6),new THREE.MeshStandardMaterial({color:0x68452c}));pole.position.set(-12+i*3,2,-12);scene.add(pole);let flag=new THREE.Mesh(new THREE.PlaneGeometry(.85,.5),new THREE.MeshStandardMaterial({color:[0xc64a3d,0xf1d078,0x3e7baf][i%3],side:THREE.DoubleSide}));flag.position.set(-11.6+i*3,3.55,-12);scene.add(flag)}
