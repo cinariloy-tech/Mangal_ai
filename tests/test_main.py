@@ -1,24 +1,23 @@
 import unittest
-from main import safe_calculate, convert_units, analyze_text
+from main import ChatRequest, Message, app
 
-class CoreTests(unittest.TestCase):
-    def test_safe_calculator(self):
-        self.assertEqual(safe_calculate("(2**6 * 8) / 16"), 32)
-        self.assertEqual(safe_calculate("5 + 7 * 2"), 19)
 
-    def test_calculator_rejects_code(self):
-        with self.assertRaises(ValueError):
-            safe_calculate("__import__('os').system('echo no')")
+class MinimalGeminiChatTests(unittest.TestCase):
+    def test_chat_request_accepts_message_and_history(self):
+        request = ChatRequest(
+            message="Merhaba",
+            history=[Message(role="user", content="Selam")],
+        )
+        self.assertEqual(request.message, "Merhaba")
+        self.assertEqual(request.history[0].role, "user")
 
-    def test_unit_conversion(self):
-        self.assertEqual(convert_units("7.5 km m"), "7.5 km = 7500 m")
-        self.assertEqual(convert_units("250 g kg"), "250 g = 0.25 kg")
+    def test_only_minimal_chat_routes_are_exposed(self):
+        paths = {route.path for route in app.routes}
+        self.assertIn("/", paths)
+        self.assertIn("/api/health", paths)
+        self.assertIn("/api/chat", paths)
+        self.assertNotIn("/api/dev/projects", paths)
 
-    def test_text_analysis(self):
-        result = analyze_text("Merhaba dünya.\n\nİkinci paragraf!")
-        self.assertEqual(result["words"], 4)
-        self.assertEqual(result["sentences"], 2)
-        self.assertEqual(result["paragraphs"], 2)
 
 if __name__ == "__main__":
     unittest.main()
