@@ -1,91 +1,40 @@
-# Mangal AI
+# Samanlıkta İnek Avı
 
-Mangal AI, Qwen3 tabanlı ve Türkçe destekli bir sohbet uygulamasıdır. Arayüz ve FastAPI sunucusu bu depoda bulunur; model ağırlıkları Git deposuna eklenmez.
-
-## Kullanılan model
-
-Varsayılan model: **Qwen/Qwen3-4B-Instruct-2507**.
-
-- Qwen3 çok dilli bir model ailesidir ve Türkçeyi destekler.
-- Model 4 milyar parametrelidir.
-- Model ağırlıkları Apache 2.0 lisansıyla yayımlanmıştır.
-- Model kartı: https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507
-- Kaynak depo: https://github.com/QwenLM/Qwen3
-
-Mangal AI, Qwen ekibi tarafından geliştirilmiş değildir. Qwen3'ü kullanan bağımsız bir projedir.
-
-## Çalıştırma
-
-Python 3.11 veya üzeri gerekir.
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-Hugging Face Inference Providers ile çalıştırmak için `.env.example` dosyasındaki değişkenleri kendi `.env` dosyana kopyala ve Hugging Face erişim token'ını `HF_TOKEN` alanına ekle. Token'ı GitHub'a yükleme veya sohbetlerde paylaşma.
-
-Ardından:
-
-```bash
-uvicorn main:app --reload
-```
-
-Tarayıcıda http://127.0.0.1:8000 adresini aç.
-
-## Ortam değişkenleri
-
-| Değişken | Varsayılan | Açıklama |
-|---|---|---|
-| `HF_TOKEN` | boş | Hugging Face Inference Providers erişim token'ı |
-| `AI_BASE_URL` | `https://router.huggingface.co/v1` | OpenAI uyumlu model sunucusu |
-| `AI_MODEL` | `Qwen/Qwen3-4B-Instruct-2507` | Kullanılacak model kimliği |
-| `AI_PROVIDER` | `Hugging Face Inference` | Arayüzde gösterilen sağlayıcı adı |
-
-Yerel Ollama gibi OpenAI uyumlu bir sunucu kullanmak istersen:
-
-- `AI_BASE_URL=http://localhost:11434/v1`
-- `AI_MODEL=qwen3:4b`
-- `AI_API_KEY=ollama` (yerel sunucun anahtar istemiyorsa boş bırakılabilir)
-
-## Render kurulumu
-
-Render Dashboard'da servisin Environment bölümüne şu değişkenleri ekle:
-
-- `HF_TOKEN`: Hugging Face token'ı (secret)
-- `AI_BASE_URL`: `https://router.huggingface.co/v1`
-- `AI_MODEL`: `Qwen/Qwen3-4B-Instruct-2507`
-- `AI_PROVIDER`: `Hugging Face Inference`
-
-`HF_TOKEN` değerini kaynak koda, README'ye veya herkese açık bir dosyaya yazma.
-
-**Önemli:** Render'ın ücretsiz web servisi Qwen3-4B ağırlıklarını kendi içinde çalıştırmaz. Bu kurulumda model, Hugging Face Inference Providers üzerinden sunulur. Sağlayıcının kullanım kotası ve ücretleri hesabına göre değişebilir; dağıtımdan önce Hugging Face fiyatlandırmasını kontrol et. Kendi GPU sunucunu kurarsan `AI_BASE_URL` değerini o sunucunun OpenAI uyumlu adresine çevirebilirsin.
+YouTube canlı sohbetiyle etkileşen, sunucu tarafında kendi kendine çalışan izleyici oyunu. Telefon tarayıcısından izlenebilir; yayın görüntüsüne bindirmek için OBS veya mobil yayın uygulamasının tarayıcı/overlay desteği gerekir.
 
 ## Özellikler
+- Oyun turu ve samanlık otomatik çalışır.
+- `!katıl` yazan izleyiciler en fazla 15 kişilik sıraya alınır.
+- Normal oyuncu 60 saniye, YouTube sohbetinde kanal üyesi rozeti görünen oyuncu 300 saniye yardım eder.
+- Sohbetteki yorumlar destek sayacını doldurur; her 10 yorum aktif oyuncuya 10 saniye ekler (oyuncu yoksa sonraki oyuncuya).
+- Video beğeni sayısı 30 saniyede bir kontrol edilir; artış kadar saman çuvalı eklenir (kontrol başına en fazla 100).
+- İnek bulunduğunda yeni tur otomatik başlar.
+- Mobil uyumlu oyun ekranı ve canlı durum bağlantısı.
 
-- Mobil ve masaüstüne uyumlu sohbet arayüzü
-- Yerel tarayıcıda sohbet geçmişi
-- Yeni sohbet ve sohbet silme
-- Koyu/açık görünüm
-- Qwen3 model bağlantı durumu
-- Türkçe sistem yönergesi
-- API anahtarının yalnızca sunucuda tutulması
+## YouTube bağlantısı
+YouTube Data API v3 için OAuth 2.0 gerekir. Google Cloud projesinde YouTube Data API v3 etkinleştirilmeli; OAuth istemcisi oluşturulmalı ve canlı sohbeti okuma + yayın istatistiklerini okuma izinleri verilmelidir. OAuth refresh token'ı güvenli şekilde üretip Render Environment alanına şu değişkenlerle ekleyin:
+- `YOUTUBE_CLIENT_ID`
+- `YOUTUBE_CLIENT_SECRET`
+- `YOUTUBE_REFRESH_TOKEN`
 
-## Test
+İsteğe bağlı:
+- `YOUTUBE_LIVE_CHAT_ID`: aktif sohbet kimliğini otomatik bulamazsa
+- `YOUTUBE_VIDEO_ID`: beğeni sayısını izlenecek canlı yayın video kimliği
 
+Gerçek YouTube API erişimi ayarlanana kadar oyun arayüzü açılır fakat sohbet ve beğeni otomasyonu bağlanmaz.
+
+## YouTube API sınırları
+- YouTube Data API, herkese açık canlı sohbet akışından kullanıcının normal kanal aboneliğini güvenilir biçimde bildirmez. API'nin sohbet verisinde görülen kanal üyeliği rozeti (`isChatSponsor`) 5 dakikalık ayrıcalık için kullanılabilir; bu, ücretsiz abone olma ile aynı şey değildir.
+- Beğeni sayısı olay akışı olarak gelmez; video istatistiğindeki sayı aralıklarla okunur. Bu yüzden eklenen çuval sayısı gecikmeli olabilir.
+- API kota limitleri geçerlidir. Yorum ve beğeni sorgulama sıklığı buna göre ayarlanmalıdır.
+
+## Yerel çalıştırma
+Python 3.11+
 ```bash
-python -m compileall -q .
-python -m unittest discover -s tests -v
+pip install -r requirements.txt
+uvicorn main:app --reload
 ```
+Sonra `http://localhost:8000` adresini açın.
 
-## Gizlilik notu
-
-Sohbet geçmişi mevcut tarayıcıda `localStorage` içinde tutulur. Mesajlar yanıt üretmek için ayarladığın model sağlayıcısına gönderilir. Kimlik doğrulama ve kalıcı sunucu tarafı sohbet depolaması eklenmeden herkese açık bağlantıya hassas bilgi yazma.
+## Render
+Mevcut Render Web Service Python runtime ile `pip install -r requirements.txt` ve `uvicorn main:app --host 0.0.0.0 --port $PORT` komutlarını kullanabilir. Render ücretsiz web servisleri hareketsizlikte uykuya geçebilir; 7/24 kesintisiz yayın için sürekli çalışan uygun bir plan gerekir.
