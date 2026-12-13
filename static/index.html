@@ -14,7 +14,7 @@
 <header class="head"><div class="brand">🕺 HALAY MEYDANI</div><div class="live" id="live">● YAYIN KAPALI</div></header>
 <section class="stage"><canvas id="scene"></canvas><div class="stageTitle">3D HALAY SAHNESİ</div><div class="stageTag">● 30 KİŞİLİK ÇEMBER</div></section>
 <section class="stats"><div class="stat"><small>Halaydakiler</small><b id="players">0/30</b></div><div class="stat"><small>Beğeni ödülü</small><b>5 DK ❤️</b></div><div class="stat"><small>Toplam katılım</small><b id="total">0</b></div></section>
-<section class="bar"><b>💬 YouTube Sohbet Komutları</b><p><b>!katıl</b> — Halaya katıl</p><p><b>!begendim</b> — Katılımcı süresine 5 dakika ekle</p><button id="music" type="button" style="background:#e8c77b;color:#302513;margin-top:8px">♫ ÖZGÜN HALAY RİTMİNİ AÇ</button><p id="musicState">Müzik, düğmeye dokununca başlar.</p></section>
+<section class="bar"><b>💬 YouTube Sohbet Komutları</b><p><b>!katıl</b> — Halaya katıl</p><p><b>!begendim</b> — Katılımcı süresine 5 dakika ekle</p><button id="music" type="button" style="background:#e8c77b;color:#302513;margin-top:8px">♫ ÖZGÜN HALAY RİTMİNİ AÇ</button><p id="musicState">Müzik, düğmeye dokununca başlar.</p><p id="chatState">YouTube sohbet bağlantısı bekleniyor…</p><div id="roster" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div></section>
 <details class="admin" open><summary>⚙️ YAYIN KONTROLÜ</summary><div class="fields"><input id="pin" type="password" placeholder="Yönetici PIN'i"><div class="keyline"><input id="key" type="password" placeholder="YouTube Stream Key"><button id="show" type="button">Göster</button></div><div class="buttons"><button class="start" id="start">▶ A — YAYINI BAŞLAT</button><button class="stop" id="stop">■ YAYINI DURDUR</button></div><div class="status" id="status">Yayın açmak için PIN ve Stream Key gir.</div><div class="hint">A tuşu: Yayını başlatır. 3D çember sahnesi ve 30 kişilik kapasite hazır. YouTube sohbet bağlantısı ve oyun görüntüsünü canlı yayına aktarma henüz kurulmadı.</div></div></details>
 </main>
 <script type="module">
@@ -81,7 +81,17 @@ $("music").onclick=()=>{musicOn=!musicOn;if(musicOn){startOriginalRhythm();$("mu
 async function act(which){const pin=$("pin").value,key=$("key").value;$("status").textContent="İşlem yapılıyor…";try{const body=which==="start"?{pin,stream_key:key}:{pin};const res=await fetch(which==="start"?"/api/start":"/api/stop",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await res.json();$("status").textContent=data.message||data.detail||"İşlem tamamlandı";if(res.ok&&which==="start")$("key").value="";await refresh()}catch(e){$("status").textContent="Sunucuya bağlanılamadı."}}
 $("start").onclick=()=>act("start");$("stop").onclick=()=>act("stop");$("show").onclick=()=>{$("key").type=$("key").type==="password"?"text":"password";$("show").textContent=$("key").type==="text"?"Gizle":"Göster"};
 document.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="a"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)&&!e.repeat){e.preventDefault();act("start")}});
-async function refresh(){try{const r=await fetch("/api/status");const s=await r.json();$("live").textContent=s.streaming?"● YAYIN GÖNDERİLİYOR":"● YAYIN KAPALI";$("live").style.color=s.streaming?"#a9edaa":"#ffb2a7";if(!s.ffmpeg)$("status").textContent="Sunucuda FFmpeg kurulu değil; dağıtım ayarları kontrol edilmeli."}catch{}}
+async function refresh(){try{
+ const r=await fetch("/api/status");const s=await r.json();
+ $("live").textContent=s.streaming?"● YAYIN GÖNDERİLİYOR":"● YAYIN KAPALI";$("live").style.color=s.streaming?"#a9edaa":"#ffb2a7";
+ $("chatState").textContent=s.chat_connected?"🟢 "+s.chat_message:"🟠 "+(s.chat_message||"Sohbet bağlantısı bekleniyor");
+ const g=await fetch("/api/game-state");const game=await g.json();
+ $("players").textContent=game.count+"/30";$("total").textContent=game.total;
+ dancers.forEach((d,i)=>{d.root.visible=i<game.count});
+ $("roster").innerHTML=game.players.map(p=>'<span style="background:#304735;border-radius:20px;padding:5px 9px;font-size:12px">'+escapeHtml(p.name)+'</span>').join("");
+ if(!s.ffmpeg)$("status").textContent="Sunucuda FFmpeg kurulu değil; dağıtım ayarları kontrol edilmeli.";
+ }catch{}}
+ function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 refresh();setInterval(refresh,5000);
 </script>
 </body>
