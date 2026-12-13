@@ -1,8 +1,9 @@
 """Gemini-powered Mangal AI development center."""
 from __future__ import annotations
-import json, os, re, secrets, uuid
+import ast, json, os, re, secrets, uuid
 from pathlib import Path
 from typing import Any
+from html.parser import HTMLParser
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -35,6 +36,42 @@ def project_dir(pid: str) -> Path:
     p = (WORKSPACE / pid).resolve()
     if p.parent != WORKSPACE: raise HTTPException(400, "Geçersiz proje yolu.")
     return p
+
+
+
+
+class _HTMLCheck(HTMLParser):
+    pass
+
+def static_checks(folder: Path, paths: list[str]) -> list[dict[str, str]]:
+    results = []
+    for rel in paths:
+        p = safe_file(folder, rel)
+        ext = p.suffix.lower()
+        try:
+            source = p.read_text(encoding="utf-8")
+            if ext == ".py":
+                ast.parse(source, filename=rel)
+                detail = "Python sözdizimi geçerli; kod çalıştırılmadı."
+            elif ext in {".html", ".htm"}:
+                parser = _HTMLCheck()
+                parser.feed(source)
+                parser.close()
+                detail = "HTML ayrıştırma kontrolü geçti."
+            elif ext == ".json":
+                json.loads(source)
+                detail = "JSON biçimi geçerli."
+            elif ext == ".css":
+                if source.count("{") != source.count("}"):
+                    raise ValueError("CSS süslü parantezleri eşleşmiyor.")
+                detail = "CSS parantez kontrolü geçti."
+            else:
+                detail = "Bu dosya türü için otomatik sözdizimi kontrolü yok."
+            results.append({"file": rel, "status": "passed", "detail": detail})
+        except Exception as exc:
+            results.append({"file": rel, "status": "failed", "detail": str(exc)[:240]})
+    return results
+
 
 def safe_file(folder: Path, rel: str) -> Path:
     if not rel or "\x00" in rel: raise HTTPException(400, "Dosya yolu geçersiz.")
@@ -146,13 +183,16 @@ async def run_task(pid: str, body: TaskCreate, _: None = Depends(require_dev_tok
     # Validate every item before writing any file.
     for p,rel,content in validated:
         p.parent.mkdir(parents=True,exist_ok=True); p.write_text(content,encoding="utf-8")
-    task["changed_files"]=[rel for _,rel,_ in validated]; task["status"]="reviewing"
+    task["changed_files"]=[rel for _,rel,_ in validated]
+    task["checks"] = static_checks(folder, task["changed_files"])
+    task["status"]="reviewing"
     changed={rel:content for _,rel,content in validated}
     review=parse_json(await gemini(
-        "You are an independent senior reviewer. Review these changes against the request. "
+        "You are an independent senior reviewer. Review these changes against the request and static checks. "
         "Return JSON keys approved (boolean), findings (array), next_steps (array). Never claim code was executed.\n"
-        f"REQUEST={body.instruction}\nPLAN={json.dumps(plan,ensure_ascii=False)}\nCHANGES={json.dumps(changed,ensure_ascii=False)}",json_mode=True))
-    task.update({"status":"reviewed","review":review})
+        f"REQUEST={body.instruction}\nPLAN={json.dumps(plan,ensure_ascii=False)}\n"
+        f"STATIC_CHECKS={json.dumps(task['checks'],ensure_ascii=False)}\nCHANGES={json.dumps(changed,ensure_ascii=False)}",json_mode=True))
+    task.update({"status":"reviewed" if review.get("approved") is True and all(x["status"] != "failed" for x in task["checks"]) else "needs_attention","review":review})
     return task
 
 @router.get("/tasks/{tid}")
