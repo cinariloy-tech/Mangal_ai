@@ -1,40 +1,41 @@
-# Samanlıkta İnek Avı
+# Mangal AI — Halay Meydanı
 
-YouTube canlı sohbetiyle etkileşen, sunucu tarafında kendi kendine çalışan izleyici oyunu. Telefon tarayıcısından izlenebilir; yayın görüntüsüne bindirmek için OBS veya mobil yayın uygulamasının tarayıcı/overlay desteği gerekir.
+YouTube canlı sohbetiyle etkileşen 3D halay sahnesi ve yayın kontrol paneli.
 
-## Özellikler
-- Oyun turu ve samanlık otomatik çalışır.
-- `!katıl` yazan izleyiciler en fazla 15 kişilik sıraya alınır.
-- Normal oyuncu 60 saniye, YouTube sohbetinde kanal üyesi rozeti görünen oyuncu 300 saniye yardım eder.
-- Sohbetteki yorumlar destek sayacını doldurur; her 10 yorum aktif oyuncuya 10 saniye ekler (oyuncu yoksa sonraki oyuncuya).
-- Video beğeni sayısı 30 saniyede bir kontrol edilir; artış kadar saman çuvalı eklenir (kontrol başına en fazla 100).
-- İnek bulunduğunda yeni tur otomatik başlar.
-- Mobil uyumlu oyun ekranı ve canlı durum bağlantısı.
+## Bu dalda yapılanlar
+- Web önizlemesi 9:16 dikey Shorts kadrajına uyarlandı.
+- FFmpeg test çıkışı 1080×1920 / 30 FPS dikey formata alındı.
+- YouTube sohbetinden `!katıl` komutu mevcut.
 
-## YouTube bağlantısı
-YouTube Data API v3 için OAuth 2.0 gerekir. Google Cloud projesinde YouTube Data API v3 etkinleştirilmeli; OAuth istemcisi oluşturulmalı ve canlı sohbeti okuma + yayın istatistiklerini okuma izinleri verilmelidir. OAuth refresh token'ı güvenli şekilde üretip Render Environment alanına şu değişkenlerle ekleyin:
-- `YOUTUBE_CLIENT_ID`
-- `YOUTUBE_CLIENT_SECRET`
-- `YOUTUBE_REFRESH_TOKEN`
+## Önemli: Yayın henüz tam oyun yayını değildir
+Bu sürümde FFmpeg, YouTube'a **test deseni ve sessiz ses** gönderir. Tarayıcıdaki Three.js sahnesi ve tarayıcıda üretilen halay ritmi henüz FFmpeg'e aktarılmıyor. Dolayısıyla bu değişiklik dikey test yayınını düzeltir; gerçek 3D oyun + müzik yayını için ayrıca tarayıcı görüntüsünü/sesini sunucuya güvenli biçimde aktaran bir yakalama katmanı gerekir. YouTube'da canlı yayına geçmeden önce test yayınını kontrol edin.
 
-İsteğe bağlı:
-- `YOUTUBE_LIVE_CHAT_ID`: aktif sohbet kimliğini otomatik bulamazsa
-- `YOUTUBE_VIDEO_ID`: beğeni sayısını izlenecek canlı yayın video kimliği
+## YouTube yayını için gerekenler
 
-Gerçek YouTube API erişimi ayarlanana kadar oyun arayüzü açılır fakat sohbet ve beğeni otomasyonu bağlanmaz.
+1. YouTube kanalında canlı yayın özelliği açık ve etkin olmalı. İlk kez açılıyorsa YouTube'un etkinleştirme süresi olabilir.
+2. YouTube Studio → Oluştur → Canlı yayın başlat bölümünden bir yayın oluşturun.
+3. Yayın ayarlarında dikey 9:16 yayın / 1080×1920 çözünürlüğü destekleyen bir yayın akışı seçin.
+4. Yayın anahtarını YouTube Studio'dan alın. Anahtar gizlidir; kimseyle paylaşmayın ve GitHub'a koymayın. Uygulamanın kontrol panelindeki anahtar alanına yalnızca kendi güvenli dağıtımınızda girin.
+5. YouTube sohbet entegrasyonu için Google Cloud projesinde YouTube Data API v3'ü etkinleştirin, OAuth 2.0 istemcisi oluşturun ve YouTube hesabınızla yetkilendirerek refresh token üretin.
+6. Render → ilgili Web Service → Environment bölümüne şu gizli değişkenleri ekleyin:
+   - `YOUTUBE_CLIENT_ID`
+   - `YOUTUBE_CLIENT_SECRET`
+   - `YOUTUBE_REFRESH_TOKEN`
+7. Kaydedip servisi yeniden dağıtın. Panelde YouTube canlı yayın bağlantısını girip **Sohbete bağlan** düğmesine basın.
 
-## YouTube API sınırları
-- YouTube Data API, herkese açık canlı sohbet akışından kullanıcının normal kanal aboneliğini güvenilir biçimde bildirmez. API'nin sohbet verisinde görülen kanal üyeliği rozeti (`isChatSponsor`) 5 dakikalık ayrıcalık için kullanılabilir; bu, ücretsiz abone olma ile aynı şey değildir.
-- Beğeni sayısı olay akışı olarak gelmez; video istatistiğindeki sayı aralıklarla okunur. Bu yüzden eklenen çuval sayısı gecikmeli olabilir.
-- API kota limitleri geçerlidir. Yorum ve beğeni sorgulama sıklığı buna göre ayarlanmalıdır.
+OAuth istemcisinin yönlendirme/izin ayarları Google Cloud'da doğru yapılandırılmalıdır. Refresh token, client secret ve yayın anahtarını kaynak koduna, ekran görüntülerine veya herkese açık depoya eklemeyin.
+
+## Sunucu gereksinimleri
+- Python 3.11+
+- FFmpeg kurulu olmalı ve `ffmpeg` komutu PATH üzerinden erişilebilir olmalı.
+- Uzun süreli yayın için uyumlu, sürekli çalışan bir sunucu gerekir. Ücretsiz uykuya geçen servisler kesintisiz yayın için uygun değildir.
+- Sunucunun YouTube RTMP çıkışına izin vermesi gerekir.
 
 ## Yerel çalıştırma
-Python 3.11+
+
 ```bash
 pip install -r requirements.txt
-uvicorn main:app --reload
+uvicorn main:app --host 0.0.0.0 --port 8000
 ```
-Sonra `http://localhost:8000` adresini açın.
 
-## Render
-Mevcut Render Web Service Python runtime ile `pip install -r requirements.txt` ve `uvicorn main:app --host 0.0.0.0 --port $PORT` komutlarını kullanabilir. Render ücretsiz web servisleri hareketsizlikte uykuya geçebilir; 7/24 kesintisiz yayın için sürekli çalışan uygun bir plan gerekir.
+Ardından `http://localhost:8000` adresini açın. Yerel makinede FFmpeg kurulu olmalıdır.
