@@ -156,13 +156,13 @@ async def start(req:StartRequest):
       if process and process.poll() is None:return {"ok":True,"message":"Yayın zaten açık."}
       url="rtmp://a.rtmp.youtube.com/live2/"+key
       # Temporary stream test pattern: game canvas capture and mix audio are not wired yet.
-      cmd=["ffmpeg","-hide_banner","-loglevel","error","-re","-f","lavfi","-i","testsrc2=size=1280x720:rate=25","-f","lavfi","-i","anullsrc=channel_layout=stereo:sample_rate=44100","-c:v","libx264","-preset","ultrafast","-tune","zerolatency","-b:v","2500k","-maxrate","2500k","-bufsize","5000k","-pix_fmt","yuv420p","-g","50","-c:a","aac","-b:a","128k","-f","flv",url]
+      cmd=["ffmpeg","-hide_banner","-loglevel","error","-re","-f","lavfi","-i","testsrc2=size=1080x1920:rate=30","-f","lavfi","-i","anullsrc=channel_layout=stereo:sample_rate=44100","-c:v","libx264","-preset","ultrafast","-tune","zerolatency","-b:v","4500k","-maxrate","4500k","-bufsize","9000k","-pix_fmt","yuv420p","-g","60","-c:a","aac","-b:a","128k","-f","flv",url]
       process=subprocess.Popen(cmd,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
       time.sleep(.5)
       if process.poll() is not None:
         process=None
         raise HTTPException(500,"FFmpeg yayını başlatamadı. Anahtarı ve yayın ayarlarını kontrol et.")
-    return {"ok":True,"message":"Test yayını başlatıldı; 3D oyun görüntüsü henüz aktarılmıyor."}
+    return {"ok":True,"message":"Dikey 1080x1920 test yayını başlatıldı. Bu sürüm 3D oyun görüntüsü yerine test deseni ve sessiz ses gönderir."}
 @app.post("/api/stop")
 async def stop(req:StopRequest):
     stop_stream()
