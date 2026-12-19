@@ -5,10 +5,11 @@ Mangal AI is an experimental Turkish-first language-model project. It trains its
 ## Current architecture
 
 - A causal Transformer with 4 layers, 4 attention heads and 256-dimensional embeddings.
+- PyTorch scaled-dot-product causal attention, which can use optimized device kernels where supported.
 - A deterministic UTF-8 byte tokenizer (256 token IDs). This is simple and reliable for Turkish characters, but much less efficient than a learned subword tokenizer.
 - A training pipeline with a held-out validation split, gradient clipping, AdamW, reproducible seeds, resumable checkpoints and best-checkpoint selection.
 - Corpus preparation that normalizes paragraphs and removes exact duplicates.
-- A separate evaluation command and automated unit tests.
+- A separate evaluation command and automated unit tests, including a test that checks future tokens cannot affect earlier predictions.
 
 ## 1. Prepare permitted text
 
