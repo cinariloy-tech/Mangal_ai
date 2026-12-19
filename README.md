@@ -1,40 +1,53 @@
-# Samanlıkta İnek Avı
+# Mangal AI
 
-YouTube canlı sohbetiyle etkileşen, sunucu tarafında kendi kendine çalışan izleyici oyunu. Telefon tarayıcısından izlenebilir; yayın görüntüsüne bindirmek için OBS veya mobil yayın uygulamasının tarayıcı/overlay desteği gerekir.
+Mangal AI is an experimental Turkish-first language-model project. It is built as its own small decoder-only Transformer—not as a skin over Gemini, Qwen, or another hosted model.
 
-## Özellikler
-- Oyun turu ve samanlık otomatik çalışır.
-- `!katıl` yazan izleyiciler en fazla 15 kişilik sıraya alınır.
-- Normal oyuncu 60 saniye, YouTube sohbetinde kanal üyesi rozeti görünen oyuncu 300 saniye yardım eder.
-- Sohbetteki yorumlar destek sayacını doldurur; her 10 yorum aktif oyuncuya 10 saniye ekler (oyuncu yoksa sonraki oyuncuya).
-- Video beğeni sayısı 30 saniyede bir kontrol edilir; artış kadar saman çuvalı eklenir (kontrol başına en fazla 100).
-- İnek bulunduğunda yeni tur otomatik başlar.
-- Mobil uyumlu oyun ekranı ve canlı durum bağlantısı.
+## Project layout
 
-## YouTube bağlantısı
-YouTube Data API v3 için OAuth 2.0 gerekir. Google Cloud projesinde YouTube Data API v3 etkinleştirilmeli; OAuth istemcisi oluşturulmalı ve canlı sohbeti okuma + yayın istatistiklerini okuma izinleri verilmelidir. OAuth refresh token'ı güvenli şekilde üretip Render Environment alanına şu değişkenlerle ekleyin:
-- `YOUTUBE_CLIENT_ID`
-- `YOUTUBE_CLIENT_SECRET`
-- `YOUTUBE_REFRESH_TOKEN`
+- `index.html`: GitHub Pages chat interface.
+- `mangal/tokenizer.py`: fixed UTF-8 byte tokenizer (256 token IDs).
+- `mangal/model.py`: small causal Transformer language model.
+- `train.py`: train from a local plain-text corpus.
+- `server.py`: FastAPI inference API.
 
-İsteğe bağlı:
-- `YOUTUBE_LIVE_CHAT_ID`: aktif sohbet kimliğini otomatik bulamazsa
-- `YOUTUBE_VIDEO_ID`: beğeni sayısını izlenecek canlı yayın video kimliği
+## Important reality check
 
-Gerçek YouTube API erişimi ayarlanana kadar oyun arayüzü açılır fakat sohbet ve beğeni otomasyonu bağlanmaz.
+A newly initialized model does not know Turkish or how to chat. It must be trained on a sufficiently large, legally usable text corpus, then instruction-tuned and evaluated. Random strings or the model's own unverified answers are not reliable training data. The learning/evaluation process must reject low-quality and unsupported examples.
 
-## YouTube API sınırları
-- YouTube Data API, herkese açık canlı sohbet akışından kullanıcının normal kanal aboneliğini güvenilir biçimde bildirmez. API'nin sohbet verisinde görülen kanal üyeliği rozeti (`isChatSponsor`) 5 dakikalık ayrıcalık için kullanılabilir; bu, ücretsiz abone olma ile aynı şey değildir.
-- Beğeni sayısı olay akışı olarak gelmez; video istatistiğindeki sayı aralıklarla okunur. Bu yüzden eklenen çuval sayısı gecikmeli olabilir.
-- API kota limitleri geçerlidir. Yorum ve beğeni sorgulama sıklığı buna göre ayarlanmalıdır.
+GitHub Pages hosts only the website. It does not run Python, train the model, or host model weights. Run the API on a computer or a separate server. A CPU can run tiny experiments slowly; meaningful training benefits greatly from a suitable GPU.
 
-## Yerel çalıştırma
-Python 3.11+
+## 1. Run the API locally
+
+Python 3.10+ is recommended.
+
 ```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn main:app --reload
+uvicorn server:app --host 0.0.0.0 --port 8000
 ```
-Sonra `http://localhost:8000` adresini açın.
 
-## Render
-Mevcut Render Web Service Python runtime ile `pip install -r requirements.txt` ve `uvicorn main:app --host 0.0.0.0 --port $PORT` komutlarını kullanabilir. Render ücretsiz web servisleri hareketsizlikte uykuya geçebilir; 7/24 kesintisiz yayın için sürekli çalışan uygun bir plan gerekir.
+Open `http://localhost:8000/health`. The chat endpoint is `POST /chat`.
+
+## 2. Prepare data and train
+
+Put text you have permission to use in `data/corpus.txt`. Keep personal information out of the corpus. The trainer reads UTF-8 text and creates a small experimental checkpoint.
+
+```bash
+python train.py --input data/corpus.txt --steps 2000
+```
+
+This is a learning prototype, not a production-grade model. A few thousand steps on a small corpus will not create a capable assistant. Monitor loss and evaluate with separate held-out examples.
+
+## 3. Connect the website
+
+In the chat page, open **Ayarlar** and enter the URL of your running API, for example `http://localhost:8000`. For a public deployment, use your API's HTTPS URL. Do not put API keys or secrets in the frontend.
+
+## GitHub Pages
+
+In repository Settings → Pages, choose **Deploy from a branch**, select `main` and `/(root)`. The static chat page will then be published by GitHub Pages. The API must be hosted separately.
+
+## Current stage
+
+This is the clean foundation: model architecture, tokenizer, training entry point, API, and Turkish UI. It intentionally does not claim that a trained model already exists.

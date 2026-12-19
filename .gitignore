@@ -1,4 +1,10 @@
 __pycache__/
 *.py[cod]
-.env
 .venv/
+venv/
+.env
+*.pt
+*.pth
+data/*.txt
+!data/README.md
+.DS_Store

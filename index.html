@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8fa"><title>Mangal AI</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#202124;background:#f7f8fa;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;background:#f7f8fa}
+aside{width:260px;background:#fff;border-right:1px solid #e8e9ed;padding:22px 16px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:750;letter-spacing:-.5px;padding:4px 7px}
+.logo{width:34px;height:34px;border-radius:12px;background:#202124;color:#fff;display:grid;place-items:center;font-weight:800}
+.new{border:1px solid #e4e5e9;background:white;border-radius:12px;padding:12px;text-align:left;font:inherit;cursor:pointer}
+.small{font-size:12px;color:#858991;line-height:1.6}.sidebottom{margin-top:auto}
+main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.top{height:64px;border-bottom:1px solid #e8e9ed;display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:#fff}
+.top strong{font-size:14px}.settings{border:1px solid #e5e6ea;border-radius:10px;padding:8px 12px;background:white;cursor:pointer}
+.chat{width:min(820px,100%);margin:0 auto;flex:1;padding:38px 22px 20px;display:flex;flex-direction:column}
+.welcome{margin:auto 0;text-align:center;padding:25px 0 42px}.welcome h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.5px;margin:0 0 12px}.welcome p{color:#777d86;margin:0}
+.messages{display:flex;flex-direction:column;gap:22px;padding-bottom:20px}
+.msg{max-width:86%;line-height:1.65;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:#eceef2;border-radius:18px 18px 5px 18px;padding:11px 15px}
+.bot{align-self:flex-start;padding:2px 4px}
+.composer{position:sticky;bottom:12px;background:#fff;border:1px solid #dfe1e6;border-radius:18px;padding:10px;box-shadow:0 8px 30px #1a1d2410}
+textarea{display:block;width:100%;resize:none;border:0;outline:0;font:inherit;font-size:15px;min-height:54px;max-height:160px;padding:8px 9px;background:transparent}
+.composebottom{display:flex;align-items:center;justify-content:space-between;padding:4px 3px 1px}
+.hint{font-size:11px;color:#9a9da4}.send{border:0;border-radius:11px;background:#202124;color:white;padding:9px 15px;font-weight:650;cursor:pointer}.send:disabled{opacity:.45;cursor:wait}
+.foot{text-align:center;font-size:11px;color:#9a9da4;padding:12px}
+.modal{display:none;position:fixed;inset:0;background:#0005;align-items:center;justify-content:center;padding:20px}.panel{width:min(440px,100%);background:#fff;border-radius:18px;padding:22px;box-shadow:0 20px 70px #0002}.panel h2{margin:0 0 8px}.panel p{color:#777;font-size:13px;line-height:1.5}.panel input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font:inherit;margin:8px 0 14px}.actions{display:flex;justify-content:flex-end;gap:8px}.actions button{padding:9px 13px;border-radius:9px;border:1px solid #ddd;background:#fff;cursor:pointer}.actions .save{background:#202124;color:#fff;border-color:#202124}
+@media(max-width:700px){aside{display:none}.top{padding:0 16px}.chat{padding:28px 14px 14px}.msg{max-width:94%}}
+</style></head>
+<body>
+<aside><div class="brand"><div class="logo">M</div>Mangal AI</div><button class="new" id="newChat">＋ Yeni sohbet</button><div class="small">Kendi dil modelimizi sıfırdan geliştirme projesi.</div><div class="sidebottom small">Deneysel sürüm 0.1<br>Türkçe arayüz</div></aside>
+<main><header class="top"><strong>Mangal AI <span style="color:#999;font-weight:400">/ Deneysel</span></strong><button class="settings" id="openSettings">⚙ Ayarlar</button></header>
+<section class="chat"><div class="welcome" id="welcome"><h1>Merhaba, ben Mangal.</h1><p>Kendi modelimizi birlikte geliştiriyoruz.</p></div><div class="messages" id="messages"></div>
+<div class="composer"><textarea id="prompt" placeholder="Mangal AI'ya bir şey yaz..." rows="2"></textarea><div class="composebottom"><span class="hint" id="status">API bağlantısı ayarlanmadı</span><button class="send" id="send">Gönder ↑</button></div></div><div class="foot">Mangal AI deneysel bir projedir. Eğitilmiş model olmadan gerçek yanıt üretemez.</div></section></main>
+<div class="modal" id="modal"><div class="panel"><h2>Bağlantı ayarları</h2><p>Mangal AI API adresini gir. Yerel test için http://localhost:8000 kullanabilirsin.</p><input id="apiUrl" placeholder="https://sunucun.example.com"><div class="actions"><button id="cancel">Vazgeç</button><button class="save" id="save">Kaydet</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id);let api=localStorage.getItem("mangal_api")||"";
+function status(t){$("status").textContent=t}
+function add(text,who){const el=document.createElement("div");el.className="msg "+who;el.textContent=text;$("messages").appendChild(el);return el}
+$("openSettings").onclick=()=>{$("apiUrl").value=api;$("modal").style.display="flex"};
+$("cancel").onclick=()=>$("modal").style.display="none";
+$("save").onclick=()=>{api=$("apiUrl").value.trim().replace(/\/$/,"");localStorage.setItem("mangal_api",api);$("modal").style.display="none";status(api?"API: "+api:"API bağlantısı ayarlanmadı")};
+$("newChat").onclick=()=>{$("messages").replaceChildren();$("welcome").style.display="block";status(api?"API: "+api:"API bağlantısı ayarlanmadı")};
+async function send(){const message=$("prompt").value.trim();if(!message)return;if(!api){status("Önce Ayarlar'dan API adresini gir");return}
+$("welcome").style.display="none";add(message,"user");$("prompt").value="";$("send").disabled=true;const reply=add("Yanıt hazırlanıyor...","bot");
+try{const r=await fetch(api+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});if(!r.ok)throw new Error("Sunucu hatası: "+r.status);const data=await r.json();reply.textContent=data.reply||"Boş yanıt";status(data.model_loaded?"Model bağlı":"Model henüz eğitilmemiş")}catch(e){reply.textContent="API'ye bağlanamadım. Sunucunun çalıştığını ve adresin doğru olduğunu kontrol et. ("+e.message+")";status("Bağlantı kurulamadı")}finally{$("send").disabled=false;$("prompt").focus()}}
+$("send").onclick=send;$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+status(api?"API: "+api:"API bağlantısı ayarlanmadı");
+</script></body></html>
