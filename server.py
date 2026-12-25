@@ -50,10 +50,10 @@ def health():
 def chat(request: ChatRequest):
     if model is None:
         return {"reply": "Henüz eğitilmiş bir Mangal AI modeli bağlı değil. Önce veri hazırlayıp train.py ile modeli eğitmelisin.", "model_loaded": False}
-    prompt = "Kullanıcı: " + request.message + "\\nMangal:"
+    prompt = "Kullanıcı: " + request.message + "\nMangal:"
     ids = torch.tensor([tokenizer.encode(prompt)], dtype=torch.long, device=device)
     with torch.no_grad():
         output = model.generate(ids, max_new_tokens=request.max_new_tokens)
     generated = tokenizer.decode(output[0].tolist()[len(ids[0]):])
-    reply = generated.split("\\nKullanıcı:")[0].strip()
+    reply = generated.split("\nKullanıcı:")[0].strip()
     return {"reply": reply or "Şu an cevap üretemedim. Daha sonra tekrar dene.", "model_loaded": True}
