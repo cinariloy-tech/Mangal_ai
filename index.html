@@ -1,79 +1,39 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<meta name="description" content="Basit Google arama ana sayfası.">
-<title>Google</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90' font-family='Arial' fill='%234285f4'%3EG%3C/text%3E%3C/svg%3E">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820"><title>Mangal City</title>
 <style>
-:root{font-family:Arial,Helvetica,sans-serif;color:#202124;background:#fff;font-synthesis:none}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;height:100%}
-body{display:flex;flex-direction:column}
-header{height:60px;display:flex;align-items:center;justify-content:flex-end;gap:22px;padding:0 28px;font-size:13px}
-a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
-.apps{width:38px;height:38px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer}
-.apps:hover{background:#f0f1f2}
-.dots{width:17px;height:17px;display:grid;grid-template-columns:repeat(3,4px);grid-template-rows:repeat(3,4px);gap:2px}
-.dots i{background:#5f6368;border-radius:50%}
-main{flex:1;display:flex;align-items:center;flex-direction:column;padding:clamp(75px,14vh,145px) 20px 40px}
-.logo{font-size:clamp(68px,10vw,92px);font-weight:500;letter-spacing:-6px;line-height:1;margin:0 0 28px;user-select:none}
-.blue{color:#4285f4}.red{color:#ea4335}.yellow{color:#fbbc05}.green{color:#34a853}
-.search-wrap{width:min(584px,100%);position:relative}
-.searchbox{height:48px;border:1px solid #dfe1e5;border-radius:28px;display:flex;align-items:center;padding:0 15px;gap:12px}
-.searchbox:hover,.searchbox:focus-within{box-shadow:0 1px 6px #20212435;border-color:transparent}
-.magnify{width:18px;height:18px;flex:none;color:#9aa0a6}
-input{border:0;outline:0;flex:1;min-width:0;font:16px Arial,sans-serif;color:#202124;background:transparent}
-.clear{border:0;background:transparent;color:#70757a;font-size:21px;cursor:pointer;padding:4px 7px;display:none}
-.actions{display:flex;justify-content:center;gap:12px;margin-top:28px;flex-wrap:wrap}
-.actions button{height:36px;padding:0 16px;border:1px solid #f8f9fa;border-radius:4px;background:#f8f9fa;color:#3c4043;font-size:14px;cursor:pointer}
-.actions button:hover{border:1px solid #dadce0;box-shadow:0 1px 1px #0001}
-.language{font-size:13px;margin-top:28px;color:#4d5156}
-.language a{color:#1a0dab}
-footer{background:#f2f2f2;color:#70757a;font-size:14px}
-.country{padding:15px 30px;border-bottom:1px solid #dadce0}
-.footlinks{display:flex;justify-content:space-between;gap:18px;padding:15px 30px;flex-wrap:wrap}
-.footgroup{display:flex;gap:24px;flex-wrap:wrap}
-@media(max-width:600px){header{padding:0 18px;gap:16px}.logo{letter-spacing:-4px}.footlinks{justify-content:center;padding:15px 20px}.footgroup{justify-content:center;gap:18px}.country{text-align:center}}
-</style>
-</head>
-<body>
-<header>
-<a href="https://mail.google.com/">Gmail</a>
-<a href="https://www.google.com/imghp?hl=tr">Görseller</a>
-<button class="apps" aria-label="Google uygulamaları" title="Google uygulamaları"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
-</header>
-<main>
-<h1 class="logo" aria-label="Google"><span class="blue">G</span><span class="red">o</span><span class="yellow">o</span><span class="blue">g</span><span class="green">l</span><span class="red">e</span></h1>
-<form id="searchForm" class="search-wrap" action="https://www.google.com/search" method="GET">
-<div class="searchbox">
-<svg class="magnify" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-<input id="q" name="q" type="search" autocomplete="off" aria-label="Google'da ara" autofocus>
-<button class="clear" id="clear" type="button" aria-label="Aramayı temizle">×</button>
-</div>
-<div class="actions">
-<button type="submit">Google'da Ara</button>
-<button type="button" id="lucky">Kendimi Şanslı Hissediyorum</button>
-</div>
-</form>
-<div class="language">Google'ı kullanabileceğiniz diğer diller: <a href="https://www.google.com/?hl=en">English</a></div>
-</main>
-<footer>
-<div class="country">Türkiye</div>
-<div class="footlinks">
-<div class="footgroup"><a href="https://about.google/">Hakkında</a><a href="https://ads.google.com/">Reklam</a><a href="https://www.google.com/services/">İşletme</a><a href="https://www.google.com/search/howsearchworks/">Arama nasıl çalışır?</a></div>
-<div class="footgroup"><a href="https://policies.google.com/privacy">Gizlilik</a><a href="https://policies.google.com/terms">Şartlar</a><a href="https://www.google.com/preferences">Ayarlar</a></div>
-</div>
-</footer>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.panel{background:#101820d9;border:1px solid #ffffff25;border-radius:12px;padding:9px 12px;backdrop-filter:blur(8px);font-size:12px;box-shadow:0 4px 18px #0005}.brand{font-weight:900;font-size:16px;letter-spacing:1px}.brand span{color:#ffb347}.stats{margin-top:5px;color:#cbd5df}.mission{max-width:48%;text-align:right;line-height:1.4}.mission b{color:#ffbf69}.bottom{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}.pad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:5px;pointer-events:auto}.ctrl,.action{border:1px solid #ffffff55;background:#172633d9;color:white;border-radius:13px;font-size:19px;font-weight:bold;touch-action:none;box-shadow:0 3px 10px #0005}.ctrl:active,.action:active{background:#d17b2c}.empty{visibility:hidden}.actions{display:flex;flex-direction:column;gap:8px;pointer-events:auto;align-items:flex-end}.action{width:76px;height:54px;font-size:12px}.action.main{background:#a95c22e8}.hint{position:absolute;bottom:145px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;background:#101820c9;padding:8px 12px;border-radius:20px;font-size:12px}.overlay{position:fixed;inset:0;background:linear-gradient(#08111bd9,#101820f2);display:flex;align-items:center;justify-content:center;padding:22px;z-index:5}.menu{width:min(440px,100%);text-align:center;background:#172633;border:1px solid #ffffff25;border-radius:22px;padding:26px 22px;box-shadow:0 20px 60px #0008}.menu h1{font-size:34px;margin:0 0 6px;letter-spacing:1px}.menu h1 span{color:#ffb347}.menu p{color:#c6d0da;line-height:1.5;font-size:14px}.start{border:0;border-radius:12px;padding:14px 28px;background:#e58a32;color:#1b1712;font-weight:900;font-size:16px;margin-top:12px}.small{font-size:11px!important;color:#94a3b8!important}
+@media(min-width:800px){.pad{opacity:.65}.action{opacity:.8}}
+</style></head>
+<body><div id="game"></div>
+<div id="hud"><div class="top"><div class="panel"><div class="brand">MANGAL <span>CITY</span></div><div class="stats" id="stats">Yaya • Serbest dolaşım</div></div><div class="panel mission"><b>GÖREV 01</b><br><span id="mission">Sarı işaretli noktaya git.</span></div></div>
+<div class="hint" id="hint">WASD / yön tuşları: hareket • E: araca bin/in</div>
+<div class="bottom"><div class="pad"><button class="ctrl empty"></button><button class="ctrl" data-key="forward">▲</button><button class="ctrl empty"></button><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="back">▼</button><button class="ctrl" data-key="right">▶</button></div><div class="actions"><button class="action main" id="interact">ARACA BİN</button><button class="action" id="run">KOŞ</button></div></div></div>
+<div class="overlay" id="menu"><div class="menu"><h1>MANGAL <span>CITY</span></h1><p>Şehir seni bekliyor. Sokaklarda dolaş, aracına bin ve ilk görev işaretini bul.</p><p class="small">Mobil dokunmatik kontroller ve klavye desteği • 3D prototip</p><button class="start" id="start">OYUNA BAŞLA</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-const form=document.getElementById('searchForm'),q=document.getElementById('q'),clear=document.getElementById('clear');
-function updateClear(){clear.style.display=q.value?'block':'none'}
-q.addEventListener('input',updateClear);
-clear.addEventListener('click',()=>{q.value='';updateClear();q.focus()});
-document.getElementById('lucky').addEventListener('click',()=>{const value=q.value.trim();if(value)location.href='https://www.google.com/search?btnI=1&q='+encodeURIComponent(value);else q.focus()});
-form.addEventListener('submit',e=>{if(!q.value.trim())e.preventDefault()});
-</script>
-</body>
-</html>
+(()=>{const root=document.getElementById('game');let scene,camera,renderer,player,car,carMode=false,run=false,started=false,clock=new THREE.Clock();const keys={forward:false,back:false,left:false,right:false};let missionDone=false;
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.85});const groundMat=mat(0x53624e);
+function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb9ca);scene.fog=new THREE.Fog(0x9bb9ca,70,230);camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8f4ff,0x526044,2));let sun=new THREE.DirectionalLight(0xffe2b5,2.1);sun.position.set(-45,75,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+let ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const road=mat(0x303840),side=mat(0x9b9b8b),line=mat(0xe8d79c);for(let i=-2;i<=2;i++){let x=i*34;box(13,.12,250,road,x,.06,0);box(1,.14,250,side,x-7,.07,0);box(1,.14,250,side,x+7,.07,0);for(let z=-115;z<120;z+=12)box(.18,.15,5,line,x,.14,z)}
+for(let i=-3;i<=3;i++){let z=i*34;box(250,.12,13,road,0,.06,z);box(250,.14,1,side,0,.07,z-7);box(250,.14,1,side,0,.07,z+7);for(let x=-115;x<120;x+=12)box(5,.15,.18,line,x,.14,z)}
+const colors=[0xb9a38c,0x8f9eaa,0xc7b99e,0x9baba0,0xb18b78,0x82939d];for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){if(Math.abs(x)%1===0&&Math.abs(z)%1===0&&(Math.abs(x)+Math.abs(z))%2===0){let bx=x*34+(x<0?-12:12),bz=z*34+(z<0?-12:12),w=10+Math.random()*7,d=10+Math.random()*7,h=9+Math.random()*27;let b=box(w,h,d,mat(colors[Math.floor(Math.random()*colors.length)]),bx,h/2,bz);let roof=box(w*.82,.4,d*.82,mat(0x4a5055),bx,h+.2,bz);for(let yy=3;yy<h-2;yy+=3.5){for(let xx=-w/2+1.4;xx<w/2-1;xx+=2.7){box(.8,1.1,.08,mat(0x52758a),bx+xx,yy,bz+d/2+.05);box(.8,1.1,.08,mat(0x52758a),bx+xx,yy,bz-d/2-.05)}}}}
+player=new THREE.Group();let body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),mat(0x245a91));body.position.y=1.25;player.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0xd5a47d));head.position.y=2.1;player.add(head);scene.add(player);player.position.set(2,0,2);
+car=new THREE.Group();let chassis=new THREE.Mesh(new THREE.BoxGeometry(2.2,.65,4),mat(0xb9432e));chassis.position.y=.8;car.add(chassis);let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.7,.75,1.8),mat(0x283d4a));cabin.position.set(0,1.45,-.15);car.add(cabin);for(let x of [-1,1])for(let z of [-1.25,1.25]){let wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.28,14),mat(0x17191c));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);car.add(wheel)}scene.add(car);car.position.set(8,0,3);
+let marker=new THREE.Group();let ring=new THREE.Mesh(new THREE.TorusGeometry(2,.18,8,32),mat(0xffc247));ring.rotation.x=Math.PI/2;ring.position.y=.3;marker.add(ring);let beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,5,8),new THREE.MeshBasicMaterial({color:0xffc247,transparent:true,opacity:.55}));beam.position.y=2.8;marker.add(beam);marker.position.set(34,0,-34);scene.add(marker);
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});animate()}
+function near(a,b,dist){return a.position.distanceTo(b.position)<dist}
+function toggleCar(){if(!started)return;if(!carMode&&near(player,car,4)){carMode=true;player.visible=false;document.getElementById('stats').textContent='Araçta • Sürüş';document.getElementById('interact').textContent='ARAÇTAN İN'}else if(carMode){carMode=false;player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(2,0,0));document.getElementById('stats').textContent='Yaya • Serbest dolaşım';document.getElementById('interact').textContent='ARACA BİN'}}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);if(started){let obj=carMode?car:player;let speed=carMode?15:(run?8:4.5);let f=(keys.forward?1:0)-(keys.back?1:0),s=(keys.right?1:0)-(keys.left?1:0);if(f||s){let v=new THREE.Vector3(s,0,-f).normalize().multiplyScalar(speed*dt);obj.position.add(v);obj.rotation.y=Math.atan2(-v.x,-v.z)}obj.position.x=THREE.MathUtils.clamp(obj.position.x,-122,122);obj.position.z=THREE.MathUtils.clamp(obj.position.z,-122,122);let target=obj.position.clone().add(new THREE.Vector3(0,5,9));camera.position.lerp(target,.09);camera.lookAt(obj.position.x,obj.position.y+1,obj.position.z);let goal=new THREE.Vector3(34,0,-34);if(!missionDone&&obj.position.distanceTo(goal)<5){missionDone=true;document.getElementById('mission').textContent='Harika! İlk noktaya ulaştın. Şehirde keşfe devam et.';document.getElementById('stats').textContent+=' • Görev tamamlandı';marker.visible=false}}renderer.render(scene,camera)}
+document.getElementById('start').onclick=()=>{started=true;document.getElementById('menu').style.display='none'};document.getElementById('interact').onclick=toggleCar;document.getElementById('run').onpointerdown=()=>run=true;document.getElementById('run').onpointerup=()=>run=false;document.getElementById('run').onpointercancel=()=>run=false;
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();keys[k]=true};['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=true;if(e.key==='s'||e.key==='ArrowDown')keys.back=true;if(e.key==='a'||e.key==='ArrowLeft')keys.left=true;if(e.key==='d'||e.key==='ArrowRight')keys.right=true;if(e.key.toLowerCase()==='e')toggleCar();if(e.key==='Shift')run=true});addEventListener('keyup',e=>{if(e.key==='w'||e.key==='ArrowUp')keys.forward=false;if(e.key==='s'||e.key==='ArrowDown')keys.back=false;if(e.key==='a'||e.key==='ArrowLeft')keys.left=false;if(e.key==='d'||e.key==='ArrowRight')keys.right=false;if(e.key==='Shift')run=false});
+init();})();
+</script></body></html>
